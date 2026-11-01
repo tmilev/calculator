@@ -1047,7 +1047,9 @@ void DrawCircle::toLatexPsTricks(
 
 DrawOperation::DrawOperation() {}
 
-bool DrawOperation::toJSON(JSData& output, const DrawingVariables& owner) const {
+bool DrawOperation::toJSON(
+  JSData& output, const DrawingVariables& owner
+) const {
   return
   this->toJSONImplementation<DrawGeneric>(output, owner) ||
   this->toJSONImplementation<DrawSegment>(output, owner) ||

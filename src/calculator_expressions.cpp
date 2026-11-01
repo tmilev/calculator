@@ -2263,7 +2263,9 @@ bool Expression::isInteger(LargeInteger* whichInteger) const {
   return rational.isInteger(whichInteger);
 }
 
-bool Expression::isIntegerNonNegative(LargeIntegerUnsigned* whichInteger) const {
+bool Expression::isIntegerNonNegative(
+  LargeIntegerUnsigned* whichInteger
+) const {
   Rational rational;
   if (!this->isOfType<Rational>(&rational)) {
     return false;
@@ -4448,7 +4450,9 @@ bool Expression::isFrozen() const {
   return (*this)[0].isAtomThatFreezesArguments();
 }
 
-bool Expression::isAtomThatFreezesArguments(std::string* outputWhichAtom) const {
+bool Expression::isAtomThatFreezesArguments(
+  std::string* outputWhichAtom
+) const {
   if (this->owner == nullptr) {
     return false;
   }
@@ -4641,7 +4645,9 @@ bool Expression::isCalculatorBuiltInStatusChanger() const {
   this->startsWith(this->owner->opRulesOn());
 }
 
-bool Expression::isArithmeticOperation(std::string* outputWhichOperation) const {
+bool Expression::isArithmeticOperation(
+  std::string* outputWhichOperation
+) const {
   if (this->owner == nullptr) {
     return false;
   }

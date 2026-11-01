@@ -2352,7 +2352,9 @@ public:
     outputProperties->needsParenthesesForMultiplicationOnTheRight =
     this->needsParenthesisForMultiplication(format);
   }
-  bool needsParenthesisForMultiplication(const FormatExpressions* unused) const {
+  bool needsParenthesisForMultiplication(
+    const FormatExpressions* unused
+  ) const {
     (void) unused;
     if (this->realPart == 0 && this->imaginaryPart >= 0) {
       return false;
@@ -3142,7 +3144,9 @@ std::string Matrix<Coefficient>::toMathML(
 }
 
 template <typename Coefficient>
-std::string Matrix<Coefficient>::toMathMLFinal(FormatExpressions* format) const {
+std::string Matrix<Coefficient>::toMathMLFinal(
+  FormatExpressions* format
+) const {
   return
   MathML::toMathMLFinal(
     this->toMathML(format), this->toStringLatex(format), format

@@ -1241,7 +1241,9 @@ template < >
 void WeylGroupData::reflectSimple(int index, Vector<int16_t>& vector) const;
 
 template <class Coefficient>
-void WeylGroupData::reflectSimple(int index, Vector<Coefficient>& vector) const {
+void WeylGroupData::reflectSimple(
+  int index, Vector<Coefficient>& vector
+) const {
   if (index < 0 || index >= this->cartanSymmetric.numberOfColumns) {
     global.fatal
     << "Simple reflection with respect to index "

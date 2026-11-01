@@ -5043,7 +5043,9 @@ void PartialFractions::initializeInput(const List<Vector<Rational> >& input) {
   }
 }
 
-bool PartialFractions::inputIsValid(std::stringstream* commentsOnFailure) const {
+bool PartialFractions::inputIsValid(
+  std::stringstream* commentsOnFailure
+) const {
   if (this->normalizedVectors.size < 1) {
     if (commentsOnFailure != nullptr) {
       *commentsOnFailure << "Zero vectors not allowed.";
@@ -15300,7 +15302,9 @@ std::string Cone::toStringPrecomputedVectorPartitionFunctionValues() const {
   return out.str();
 }
 
-std::string Cone::toStringNeighborsAlongWall(const ConeCollection& owner) const {
+std::string Cone::toStringNeighborsAlongWall(
+  const ConeCollection& owner
+) const {
   std::stringstream out;
   for (int i = 0; i < this->walls.size; i ++) {
     List<std::string> neighborIds;

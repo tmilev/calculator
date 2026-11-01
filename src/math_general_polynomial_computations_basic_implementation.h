@@ -97,7 +97,9 @@ Rational Polynomial<Coefficient>::rationalValue() {
 }
 
 template <class Coefficient>
-bool Polynomial<Coefficient>::isOneVariablePolynomial(int* whichVariable) const {
+bool Polynomial<Coefficient>::isOneVariablePolynomial(
+  int* whichVariable
+) const {
   int containerInteger = 0;
   if (whichVariable == nullptr) {
     whichVariable = &containerInteger;
@@ -1264,7 +1266,9 @@ bool Polynomial<Coefficient>::differential(
 }
 
 template <class Coefficient>
-void Polynomial<Coefficient>::derivative(Polynomial<Coefficient>& output) const {
+void Polynomial<Coefficient>::derivative(
+  Polynomial<Coefficient>& output
+) const {
   STACK_TRACE("Polynomial::derivative");
   if (this->minimalNumberOfVariables() > 1) {
     global.fatal

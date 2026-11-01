@@ -712,7 +712,9 @@ public:
   std::string toStringCommaDelimited(FormatExpressions* format) const;
   std::string toStringCommaDelimited() const;
   std::string toStringWithSeparator(const std::string& separator) const;
-  void toString(std::string& output, FormatExpressions* format = nullptr) const {
+  void toString(
+    std::string& output, FormatExpressions* format = nullptr
+  ) const {
     output = this->toString(format);
   }
   std::string toMathML(FormatExpressions* format) const;

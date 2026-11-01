@@ -360,7 +360,9 @@ public:
   bool tryIsPower(
     bool& outputIsPower, LargeInteger& outputBase, int& outputPower
   ) const;
-  bool needsParenthesisForMultiplication(const FormatExpressions* unused) const {
+  bool needsParenthesisForMultiplication(
+    const FormatExpressions* unused
+  ) const {
     (void) unused;
     return false;
   }
@@ -635,7 +637,9 @@ public:
     const FormatExpressions* format = nullptr,
     MathExpressionFormattingProperties* outputProperties = nullptr
   ) const;
-  bool needsParenthesisForMultiplication(const FormatExpressions* unused) const {
+  bool needsParenthesisForMultiplication(
+    const FormatExpressions* unused
+  ) const {
     (void) unused;
     return false;
   }
@@ -892,8 +896,7 @@ public:
   static Rational nToTheKth(int n, int k);
   void raiseToPower(int x);
   // Calling the following constructor on an already initialized object will
-  // leak the
-  // extended pointer.
+  // leak the extended pointer.
   Rational(int n, int d) {
     this->extended = nullptr;
     this->assignNumeratorAndDenominator(n, d);

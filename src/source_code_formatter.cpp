@@ -1025,6 +1025,13 @@ bool CodeFormatter::Element::computeIndentationFunctionDeclaration() {
     return true;
   }
   this->resetWhitespaceRecursively();
+  if (this->children.size==3 && this->children[2].type == CodeFormatter::Element::ConstKeyWord &&  this->children[1].type == CodeFormatter::Element::InParentheses){
+    CodeFormatter::Element& inParentheses = this->children[1];
+    if (inParentheses.children.size == 3){
+      inParentheses.children[0].newLinesAfter = 1;
+      inParentheses.children[1].newLinesAfter = 1;
+    }
+  }
   for (int i = 1; i < this->children.size; i ++) {
     CodeFormatter::Element& previous = this->children[i - 1];
     if (previous.content == "," || previous.content == ":") {
@@ -1047,7 +1054,29 @@ bool CodeFormatter::Element::computeIndentationFunctionDefinition() {
     lastElementFunctionDeclaration.type == CodeFormatter::Element::ConstKeyWord
   ) {
     lastElementFunctionDeclaration.newLinesAfter = 0;
-    this->children[1].leftMostAtomUnderMe()->whiteSpaceBefore = 1;
+    CodeFormatter::Element& afterConst =
+    *this->children[1].leftMostAtomUnderMe();
+    afterConst.whiteSpaceBefore = 1;
+    int newColumnFinal = static_cast<int>(afterConst.content.size()) +
+    1 +
+    lastElementFunctionDeclaration.columnFinal;
+    if (newColumnFinal > this->owner->maximumDesiredLineLength) {
+      if (
+        functionDeclaration.children.size == 3 &&
+        functionDeclaration.children[1].type ==
+        CodeFormatter::Element::InParentheses
+      ) {
+        CodeFormatter::Element& inParentheses =
+        functionDeclaration.children[1];
+        if (inParentheses.children.size >= 3) {
+          inParentheses.children[0].newLinesAfter = 1;
+          inParentheses.children[1].newLinesAfter = 1;
+          inParentheses.computeIndentation();
+          lastElementFunctionDeclaration.computeIndentation();
+          this->children[1].computeIndentation();
+        }
+      }
+    }
   } else if (
     lastElementFunctionDeclaration.columnFinal ==
     this->owner->maximumDesiredLineLength - 2 &&
@@ -1335,6 +1364,7 @@ std::string CodeFormatter::Element::toStringHTMLTree() {
   << "]"
   << " i: "
   << this->indentationLevel;
+  out << " o: " << this->columnFinal;
   if (this->children.size > 1) {
     out << " c: " << this->children.size;
   }

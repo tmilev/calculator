@@ -84,7 +84,9 @@ public:
       output[i] = out.str();
     }
   }
-  std::string toStringSquareBrackets(FormatExpressions* format = nullptr) const {
+  std::string toStringSquareBrackets(
+    FormatExpressions* format = nullptr
+  ) const {
     std::stringstream out;
     out.precision(5);
     out << "[";

@@ -242,8 +242,9 @@ public:
   bool isListStartingWithAtom(int operation = - 1) const;
   bool isListOfTwoAtomsStartingWith(int operation) const;
   bool isFrozen() const;
-  bool isAtomThatFreezesArguments(std::string* outputWhichAtom = nullptr)
-  const;
+  bool isAtomThatFreezesArguments(
+    std::string* outputWhichAtom = nullptr
+  ) const;
   bool isAtomWhoseExponentsAreInterpretedAsFunction(
     std::string* outputWhichAtom = nullptr
   ) const;
@@ -291,8 +292,9 @@ public:
   bool isKnownFunctionWithComplexRange(
     std::string* outputWhichOperation = nullptr
   ) const;
-  bool isArithmeticOperation(std::string* outputWhichOperation = nullptr)
-  const;
+  bool isArithmeticOperation(
+    std::string* outputWhichOperation = nullptr
+  ) const;
   bool isCacheableExpression() const;
   bool isBuiltInScalar() const;
   bool isElementaryObject() const;
@@ -420,7 +422,6 @@ public:
   bool isKnownToBeNonNegative() const;
   bool isNegativeConstant() const;
   bool makeIdentityMatrixExpressions(int dimension, Calculator& inputBoss);
-  // bool makeAtom(int input, Calculator& newBoss);
   bool makeAtom(Calculator& newOwner, int input);
   // TODO(tmilev): rename to MakeOperation
   bool makeAtom(Calculator& newOwner, const std::string& atomName);
@@ -1456,8 +1457,9 @@ public:
   bool isIntegerFittingInInt(int* whichInteger = nullptr) const;
   bool isSmallInteger(int* whichInteger = nullptr) const;
   bool isInteger(LargeInteger* whichInteger = nullptr) const;
-  bool isIntegerNonNegative(LargeIntegerUnsigned* whichInteger = nullptr)
-  const;
+  bool isIntegerNonNegative(
+    LargeIntegerUnsigned* whichInteger = nullptr
+  ) const;
   bool isRational(Rational* whichRational = nullptr) const;
   bool isAlgebraicRadical() const;
   bool isConstantNumber() const;

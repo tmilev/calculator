@@ -1025,9 +1025,14 @@ bool CodeFormatter::Element::computeIndentationFunctionDeclaration() {
     return true;
   }
   this->resetWhitespaceRecursively();
-  if (this->children.size==3 && this->children[2].type == CodeFormatter::Element::ConstKeyWord &&  this->children[1].type == CodeFormatter::Element::InParentheses){
+  if (
+    this->containsNewLineAfterIndexExcludingComments(1) &&
+    this->children.size == 3 &&
+    this->children[2].type == CodeFormatter::Element::ConstKeyWord &&
+    this->children[1].type == CodeFormatter::Element::InParentheses
+  ) {
     CodeFormatter::Element& inParentheses = this->children[1];
-    if (inParentheses.children.size == 3){
+    if (inParentheses.children.size == 3) {
       inParentheses.children[0].newLinesAfter = 1;
       inParentheses.children[1].newLinesAfter = 1;
     }
@@ -1431,8 +1436,14 @@ void CodeFormatter::Element::resetWhitespaceRecursively() {
 }
 
 bool CodeFormatter::Element::containsNewLineAfterExcludingComments() {
-  for (int i = 0; i < this->children.size; i ++) {
-    if (this->children[i].containsNewLineAfterExcludingComments()) {
+  return this->containsNewLineAfterIndexExcludingComments(0);
+}
+
+bool CodeFormatter::Element::containsNewLineAfterIndexExcludingComments(
+  int startingIndex
+) {
+  for (int i = startingIndex; i < this->children.size; i ++) {
+    if (this->children[i].containsNewLineAfterIndexExcludingComments(0)) {
       return true;
     }
   }
@@ -1558,6 +1569,27 @@ bool CodeFormatter::Element::computeIndentationCommand() {
     return true;
   }
   // We have a semicolon that is standing on a new line alone.
+  if (
+    this->children.size == 2 &&
+    this->children[0].type == CodeFormatter::Element::FunctionDeclaration
+  ) {
+    CodeFormatter::Element& functionDeclaration = this->children[0];
+    if (
+      functionDeclaration.children.size == 3 &&
+      functionDeclaration.children[2].type ==
+      CodeFormatter::Element::ConstKeyWord &&
+      functionDeclaration.children[1].type ==
+      CodeFormatter::Element::InParentheses &&
+      functionDeclaration.children[1].children.size == 3
+    ) {
+      functionDeclaration.children[1].children[0].newLinesAfter = 1;
+      functionDeclaration.children[1].children[1].newLinesAfter = 1;
+      functionDeclaration.children[1].computeIndentation();
+      functionDeclaration.children[2].newLinesAfter = 0;
+      this->children[1].whiteSpaceBefore = 0;
+      return true;
+    }
+  }
   int updatedMaximumLength = this->maximumLineLength() - 1;
   for (int i = 0; i < this->children.size - 1; i ++) {
     this->children[i].indentationLevel = this->indentationLevel;

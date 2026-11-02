@@ -244,8 +244,9 @@ public:
   void registerSubalgebraContainsSl2(
     SlTwoSubalgebras& output, int indexSl2, int indexRootSubalgebraInContainer
   );
-  bool isEquivalentToByDiagramsAndDimensions(const RootSubalgebra& other)
-  const;
+  bool isEquivalentToByDiagramsAndDimensions(
+    const RootSubalgebra& other
+  ) const;
   void
   computeOuterSubalgebraAutomorphismsExtendingToAmbientAutomorphismsGenerators(
   );

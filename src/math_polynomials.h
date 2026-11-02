@@ -431,8 +431,9 @@ public:
     this->makeZero();
     this->addMonomial(r, coefficient);
   }
-  void constantTerm(Coefficient& output, const Coefficient& ringZero = 0)
-  const;
+  void constantTerm(
+    Coefficient& output, const Coefficient& ringZero = 0
+  ) const;
   // Gets the constant term of a polynomial.
   // Pass the coefficient zero as input.
   Coefficient constantTerm(
@@ -638,18 +639,21 @@ public:
   bool isEqualTo(const Polynomial<Coefficient>& p) const {
     return *this == p;
   }
-  Polynomial<Coefficient> operator+(const Polynomial<Coefficient>& other)
-  const;
-  Polynomial<Coefficient> operator-(const Polynomial<Coefficient>& other)
-  const;
+  Polynomial<Coefficient> operator+(
+    const Polynomial<Coefficient>& other
+  ) const;
+  Polynomial<Coefficient> operator-(
+    const Polynomial<Coefficient>& other
+  ) const;
   void operator-=(int x);
   void operator-=(const Coefficient& other);
   void operator-=(const Polynomial<Coefficient>& other);
   void operator*=(const MonomialPolynomial& other);
   void operator*=(const Polynomial<Coefficient>& other);
   Polynomial<Coefficient> operator*(const Coefficient& other) const;
-  Polynomial<Coefficient> operator*(const Polynomial<Coefficient>& other)
-  const;
+  Polynomial<Coefficient> operator*(
+    const Polynomial<Coefficient>& other
+  ) const;
   Polynomial<Coefficient> operator%(const Polynomial<Coefficient>& other);
   void operator/=(const Polynomial<Coefficient>& other);
   void operator/=(int other);

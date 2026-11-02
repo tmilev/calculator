@@ -161,6 +161,7 @@ public:
     std::string formatDefaultToString();
     void formatContent(std::stringstream& out);
     bool containsNewLineAfterExcludingComments();
+    bool containsNewLineAfterIndexExcludingComments(int startingIndex);
     void resetWhitespaceRecursively();
     int offsetFromPrevious();
     int minimalSizeWithSpacebars();

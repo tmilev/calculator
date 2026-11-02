@@ -2717,7 +2717,9 @@ void Rational::simplify() {
 }
 
 template < >
-bool Polynomial<Rational>::isConstant(Rational* whichConstant) const;
+bool Polynomial<Rational>::isConstant(
+  Rational* whichConstant
+) const;
 
 void Rational::operator=(const Polynomial<Rational>& other) {
   if (!other.isConstant(this)) {

@@ -295,8 +295,9 @@ public:
     }
     return out.str();
   }
-  std::string toStringElements(const FormatExpressions* format = nullptr)
-  const;
+  std::string toStringElements(
+    const FormatExpressions* format = nullptr
+  ) const;
   std::string toStringConjugacyClasses(
     const FormatExpressions* format = nullptr
   );
@@ -596,8 +597,9 @@ public:
   ) const;
   Vector<Rational> operator*(const Vector<Rational>& v) const;
   ElementWeylGroup inverse() const;
-  bool hasDifferentConjugacyInvariantsFrom(const ElementWeylGroup& right)
-  const;
+  bool hasDifferentConjugacyInvariantsFrom(
+    const ElementWeylGroup& right
+  ) const;
   void getCharacteristicPolynomialStandardRepresentation(
     Polynomial<Rational>& output
   ) const;
@@ -2657,8 +2659,9 @@ public:
   );
   void computeRootSubsystem();
   template <class Coefficient>
-  void actByNonSimpleElement(int index, Vector<Coefficient>& inputOutput)
-  const;
+  void actByNonSimpleElement(
+    int index, Vector<Coefficient>& inputOutput
+  ) const;
   template <class Coefficient>
   void actByNonSimpleElement(
     int index, Vector<Coefficient>& input, Vector<Coefficient>& output

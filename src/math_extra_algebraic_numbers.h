@@ -82,8 +82,9 @@ public:
     MathExpressionFormattingProperties* outputProperties = nullptr
   ) const;
   bool needsParenthesisForMultiplicationWhenSittingOnTheRightMost() const;
-  bool needsParenthesisForMultiplication(const FormatExpressions* unused)
-  const;
+  bool needsParenthesisForMultiplication(
+    const FormatExpressions* unused
+  ) const;
   bool checkConsistency() const;
   bool checkNonZeroOwner() const;
   bool checkCommonOwner(const AlgebraicNumber& other) const;

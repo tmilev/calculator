@@ -952,8 +952,9 @@ public:
     Matrix<Coefficient>& bufferMatrix,
     Selection& bufferSelection
   ) const;
-  bool linearSpanContainsVectors(const List<Vector<Coefficient> >& input)
-  const;
+  bool linearSpanContainsVectors(
+    const List<Vector<Coefficient> >& input
+  ) const;
   void makeEiBasis(int dimension) {
     this->setSize(dimension);
     for (int i = 0; i < this->size; i ++) {

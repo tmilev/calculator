@@ -77,8 +77,9 @@ public:
   ElementZmodP operator/(const ElementZmodP& other) const;
   ElementZmodP operator*(const Rational& other) const;
   ElementZmodP operator*(const ElementZmodP& other) const;
-  bool needsParenthesisForMultiplication(const FormatExpressions* format)
-  const;
+  bool needsParenthesisForMultiplication(
+    const FormatExpressions* format
+  ) const;
   void computeFormattingProperties(
     const FormatExpressions* format = nullptr,
     MathExpressionFormattingProperties* outputProperties = nullptr

@@ -426,8 +426,9 @@ public:
     const MapList<int, Cone>& cones, int& totalChambers
   ) const;
   // Returns the graphics of all the cones without description.
-  std::string toHTMLGraphicsOnly(bool includePanels, bool includeLattice)
-  const;
+  std::string toHTMLGraphicsOnly(
+    bool includePanels, bool includeLattice
+  ) const;
   std::string toLatexGraphicsOnlyPsTricks(
     bool includeVertices, bool includeLattice
   ) const;
@@ -614,8 +615,9 @@ public:
   int computeGainingMultiplicityIndexInLinearRelation(
     Vector<Rational>& linearRelation
   );
-  void getNormalizedSortedDenominatorExponents(Vectors<Rational>& output)
-  const;
+  void getNormalizedSortedDenominatorExponents(
+    Vectors<Rational>& output
+  ) const;
   void getDenominatorsSorted(
     MapList<Vector<Rational>, OnePartialFractionDenominatorComponent>& output
   ) const;

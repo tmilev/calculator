@@ -133,8 +133,9 @@ public:
   void fillTableauOrdered(Tableau& out) const;
   void getAllStandardTableaux(List<Tableau>& out) const;
   template <typename scalar>
-  void spechtModuleMatricesOfTranspositions1j(List<Matrix<scalar> >& out)
-  const;
+  void spechtModuleMatricesOfTranspositions1j(
+    List<Matrix<scalar> >& out
+  ) const;
   template <typename scalar>
   void spechtModuleMatricesOfTranspositionsjjplusone(
     List<Matrix<scalar> >& out

@@ -972,6 +972,37 @@ loadBuiltInGeneratorHintsE8() {
     g(51) * x(23) + g(47) * x(26) + g(50) + g(48) + g(37) + g(26);
     return true;
   }
+  if (
+    type == A(3, 2) + A(10, 1) &&
+    this->output.cartanElementsScaledToActByTwo[0].isEqualTo(
+      List<Rational>({4, 6, 8, 12, 10, 8, 6, 3})
+    ) &&
+    this->output.cartanElementsScaledToActByTwo[1].isEqualTo(
+      List<Rational>({- 2, - 3, - 4, - 6, - 5, - 4, - 3, 0})
+    ) &&
+    this->output.cartanElementsScaledToActByTwo[2].isEqualTo(
+      List<Rational>({4, 6, 7, 10, 7, 4, 0, 0})
+    )
+  ) {
+    this->output.notesOnHardCoding =
+    "Computation took too long, "
+    "seeded a few arbitarily selected zero values"
+    "to speed up the solver.";
+    this->output.unknownNegativeGenerators[0] =
+    g(- 110) * x(7) +
+    g(- 108) * x(6) +
+    g(- 106) * x(5) +
+    g(- 105) * x(4) +
+    g(- 104) * x(3) +
+    g(- 103) * x(2);
+    this->output.unknownNegativeGenerators[1] =
+    g(47) * x(14) +
+    g(53) * x(13) +
+    g(58) * x(12) +
+    g(59) * x(11) +
+    g(60) * x(10);
+    return true;
+  }
   return false;
 }
 

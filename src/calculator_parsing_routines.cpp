@@ -1738,6 +1738,7 @@ bool CalculatorParser::replaceVbyVdotsVAccordingToPredefinedWordSplits(
 }
 
 bool CalculatorParser::replaceEXdotsXbySsXdotsX(int numberOfDots) {
+  STACK_TRACE("CalculatorParser::replaceEXdotsXbySsXdotsX");
   SyntacticElement& left = (*this->syntacticStack)[(*this->syntacticStack).size
     -
     numberOfDots -
@@ -1750,9 +1751,21 @@ bool CalculatorParser::replaceEXdotsXbySsXdotsX(int numberOfDots) {
       current.totalBoundVariablesInherited >= 0 &&
       current.totalNonBoundVariablesInherited >= 0
     ) {
+      for (
+        int j = this->nonBoundVariablesInContext.size; j < current.
+        totalNonBoundVariablesInherited; j ++
+      ) {
+        this->nonBoundVariablesInContext.addOnTop(- 1);
+      }
       this->nonBoundVariablesInContext.setSize(
         current.totalNonBoundVariablesInherited
       );
+      for (
+        int j = this->boundVariablesInContext.size; j < current.
+        totalBoundVariablesInherited; j ++
+      ) {
+        this->boundVariablesInContext.addOnTop(- 1);
+      }
       this->boundVariablesInContext.setSize(
         current.totalBoundVariablesInherited
       );

@@ -2521,8 +2521,8 @@ private:
   List<SyntacticElement>* toBeParsed;
   // Caller-provided container for the current syntactic stack.
   List<SyntacticElement>* syntacticStack;
-  HashedList<int, HashFunctions::hashFunction> nonBoundVariablesInContext;
-  HashedList<int, HashFunctions::hashFunction> boundVariablesInContext;
+  HashedList<int> nonBoundVariablesInContext;
+  HashedList<int> boundVariablesInContext;
   HashedList<std::string> stringsThatSplitIfFollowedByDigit;
   MapList<
     std::string, List<std::string>, HashFunctions::hashFunction<std::string>

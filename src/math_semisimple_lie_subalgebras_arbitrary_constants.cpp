@@ -290,6 +290,12 @@ configurePolynomialSystemE8() {
     "Smaller computational bounds were "
     "not sufficient to prove this case is impossible.";
   }
+  if (embeddedType == B(3, 2) + A(2, 1) + A(2, 1)) {
+    this->output.notesOnHardCoding =
+    "Computation took too long, so hard-coded some hints. ";
+    maximumMonomialOperations = 40000;
+    maximumPolynomialDivisions = 10000;
+  }
 }
 
 bool CandidateSemisimpleSubalgebraArbitraryConstants::loadBuiltInGeneratorHints
@@ -1001,6 +1007,89 @@ loadBuiltInGeneratorHintsE8() {
     g(58) * x(12) +
     g(59) * x(11) +
     g(60) * x(10);
+    return true;
+  }
+  if (
+    type == A(3, 2) + A(4, 1) &&
+    this->output.cartanElementsScaledToActByTwo[0].isEqualTo(
+      List<Rational>({4, 6, 8, 12, 10, 8, 6, 3})
+    ) &&
+    this->output.cartanElementsScaledToActByTwo[1].isEqualTo(
+      List<Rational>({- 2, - 3, - 4, - 6, - 5, - 4, - 3, 0})
+    ) &&
+    this->output.cartanElementsScaledToActByTwo[2].isEqualTo(
+      List<Rational>({2, 4, 4, 6, 4, 2, 0, 0})
+    )
+  ) {
+    this->output.notesOnHardCoding =
+    "Computation took too long. "
+    "Isolated run of the solver works ok "
+    "but consumes too much RAM, "
+    "so seeding solution hints.";
+    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
+    50000;
+    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
+    10000;
+    this->output.unknownNegativeGenerators[0] = g(- 102) + g(- 106) + g(- 107);
+    return true;
+  }
+  if (
+    type == A(3, 2) + A(2, 1) &&
+    this->output.cartanElementsScaledToActByTwo[0].isEqualTo(
+      List<Rational>({4, 6, 8, 12, 10, 8, 6, 3})
+    ) &&
+    this->output.cartanElementsScaledToActByTwo[1].isEqualTo(
+      List<Rational>({- 2, - 3, - 4, - 6, - 5, - 4, - 3, 0})
+    ) &&
+    this->output.cartanElementsScaledToActByTwo[2].isEqualTo(
+      List<Rational>({2, 2, 3, 4, 3, 2, 0, 0})
+    )
+  ) {
+    this->output.notesOnHardCoding =
+    "Computation took too long, so hard-coded some hints. ";
+    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
+    20000;
+    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
+    10000;
+    this->output.unknownNegativeGenerators[2] = g(- 51) - g(- 52) + g(- 69);
+    return true;
+  }
+  if (
+    type == B(3, 2) &&
+    this->output.cartanElementsScaledToActByTwo[0].isEqualTo(
+      List<Rational>({4, 6, 8, 12, 10, 8, 6, 3})
+    ) &&
+    this->output.cartanElementsScaledToActByTwo[1].isEqualTo(
+      List<Rational>({- 2, - 4, - 5, - 8, - 7, - 6, - 6, - 2})
+    )
+  ) {
+    this->output.notesOnHardCoding =
+    "Computation took too long, so hard-coded some hints. ";
+    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
+    40000;
+    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
+    10000;
+    this->output.unknownNegativeGenerators[1] =
+    g(60) * 2 + g(59) + g(58) + g(15);
+    return true;
+  }
+  if (
+    type == G(1, 2) + A(4, 1) &&
+    this->output.hasHsScaledByTwo({
+        {4, 6, 8, 12, 10, 8, 6, 3},
+        {- 2, - 3, - 4, - 6, - 5, - 4, - 3, - 1},
+        {2, 4, 4, 6, 4, 2, 0, 0}
+      })
+  ) {
+    this->output.notesOnHardCoding =
+    "Computation took too long, so hard-coded some hints. ";
+    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
+    40000;
+    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
+    10000;
+    this->output.unknownNegativeGenerators[0] = g(- 104) + g(- 105) + g(- 106);
+    this->output.unknownNegativeGenerators[1] = g(119);
+    this->output.unknownNegativeGenerators[2] = g(- 31) + g(- 38);
     return true;
   }
   return false;

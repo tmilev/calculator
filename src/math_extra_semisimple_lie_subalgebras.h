@@ -338,6 +338,9 @@ public:
   bool isUnrealizable() const;
   bool isRealized() const;
   bool isZero() const;
+  bool hasHsScaledByTwo(
+    const std::initializer_list<std::initializer_list<int> >& input
+  ) const;
   bool hasHsScaledByTwoConjugateTo(List<Vector<Rational> >& other) const;
   bool computeCentralizerTypeFailureAllowed();
   bool isDirectSummandOf(const CandidateSemisimpleSubalgebra& other);

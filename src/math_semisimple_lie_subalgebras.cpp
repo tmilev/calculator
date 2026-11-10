@@ -7501,6 +7501,13 @@ attemptToSolveSystemFinal() {
   << this->owner->owner->toStringLieAlgebraName()
   << " I need to solve the following system."
   << this->toStringSystemPart2();
+  if (this->flagUsedBuiltInRealization) {
+    report.reportStream()
+    << "<br><b style='color:green'>Subalgebra has built-in hints. </b>";
+  } else {
+    report.reportStream()
+    << "<br><b style='color:blue'>No built-in hints found. </b>";
+  }
   report.report();
   this->configuredSystemToSolve.solveSerreLikeSystem(this->transformedSystem);
   if (this->configuredSystemToSolve.flagSystemSolvedOverBaseField) {
@@ -10299,6 +10306,29 @@ void CandidateSemisimpleSubalgebra::getHsScaledToActByTwoByType(
       this->cartanSubalgebrasByComponentScaledToActByTwo[i]
     );
   }
+}
+
+bool CandidateSemisimpleSubalgebra::hasHsScaledByTwo(
+  const std::initializer_list<std::initializer_list<int> >& input
+) const {
+  if (
+    this->cartanElementsScaledToActByTwo.size != static_cast<signed>(
+      input.size()
+    )
+  ) {
+    return false;
+  }
+  int counter = 0;
+  for (const std::initializer_list<int>& list : input) {
+    Vector<Rational> h;
+    for (int i : list) {
+      h.addOnTop(i);
+    }
+    if (!this->cartanElementsScaledToActByTwo[counter].isEqualTo(h)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 bool CandidateSemisimpleSubalgebra::hasHsScaledByTwoConjugateTo(

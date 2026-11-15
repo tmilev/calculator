@@ -1295,7 +1295,9 @@ bool CalculatorFunctions::ensureExpressionDependsOnlyOnStandard(
   }
   std::stringstream out;
   expression.getFreeVariables(presentFreeVariables, true);
-  if (!allowedFreeVariables.contains(presentFreeVariables)) {
+  if (
+    !allowedFreeVariables.containsAtLeastOneCopyOfEach(presentFreeVariables)
+  ) {
     out << "<hr>";
     out
     << "Your expression:<br>\\("
@@ -1451,7 +1453,11 @@ bool CalculatorFunctions::ensureExpressionDependsOnlyOnMandatoryVariables(
   presentFreeVariables.setExpectedSize(input.size() - 2);
   expression.getFreeVariables(presentFreeVariables, excludeNamedConstants);
   std::stringstream out;
-  if (!presentFreeVariables.contains(mandatoryFreeVariables)) {
+  if (
+    !presentFreeVariables.containsAtLeastOneCopyOfEach(
+      mandatoryFreeVariables
+    )
+  ) {
     out << "<hr>";
     out
     << "Your expression:<br>\\("
@@ -1475,22 +1481,26 @@ bool CalculatorFunctions::ensureExpressionDependsOnlyOnMandatoryVariables(
     << mandatoryFreeVariables.toStringCommaDelimited()
     << ". ";
   }
-  if (!allowedFreeVariables.contains(presentFreeVariables)) {
+  if (
+    !allowedFreeVariables.containsAtLeastOneCopyOfEach(presentFreeVariables)
+  ) {
     out << "<hr>";
     out
     << "Your expression:<br>\\("
     << input[1].toString()
     << "\\)"
-    << "<br><b style ='color:red'>"
-    << "contains the unexpected variable(s):</b><br><b>";
+    << "<br>"
+    << "<b style ='color:red'>"
+    << "contains the unexpected variable(s):</b>"
+    << "<br><b>";
     bool found = false;
-    for (int i = 0; i < presentFreeVariables.size; i ++) {
-      if (!allowedFreeVariables.contains(presentFreeVariables[i])) {
+    for (const Expression& freeVariable : presentFreeVariables) {
+      if (!allowedFreeVariables.contains(freeVariable)) {
         if (found) {
           out << ", ";
         }
         found = true;
-        out << presentFreeVariables[i].toString();
+        out << freeVariable.toString();
       }
     }
     out << "</b>.";

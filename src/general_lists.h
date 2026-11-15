@@ -1362,9 +1362,13 @@ public:
   bool contains(const Object& o) const {
     return this->getIndex(o) != - 1;
   }
-  bool contains(const List<Object>& input) const {
+  bool contains(const List<Object>& input, Object* firstNotFound = nullptr)
+  const {
     for (int i = 0; i < input.size; i ++) {
       if (this->getIndex(input[i]) == - 1) {
+        if (firstNotFound != nullptr) {
+          *firstNotFound = input[i];
+        }
         return false;
       }
     }
@@ -1599,10 +1603,19 @@ public:
     this->::HashedContainerTemplate<Object, List<Object>, hashFunction>::
     contains(o);
   }
-  bool contains(const List<Object>& input) const {
-    return
-    this->::HashedContainerTemplate<Object, List<Object>, hashFunction>::
-    contains(input);
+  bool containsAtLeastOneCopyOfEach(
+    const List<Object>& input, Object* firstNotFound = nullptr
+  ) const {
+    for (const Object& object : input) {
+      if (this->getIndex(object) != - 1) {
+        continue;
+      }
+      if (firstNotFound != nullptr) {
+        *firstNotFound = object;
+      }
+      return false;
+    }
+    return true;
   }
   // Returns a non-const reference to an object.
   // Modifying the so returned object is allowed, so long as the modification

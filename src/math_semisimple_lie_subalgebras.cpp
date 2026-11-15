@@ -2947,9 +2947,11 @@ bool SemisimpleSubalgebras::centralizersComputedToHaveUnsuitableNilpotentOrbits
         dynkinIndicesCentralizerComplementCurrentSummand,
         *this->ownerFieldsForExtraComputation
       );
+      Rational firstNotFound = 0;
       if (
-        !dynkinIndicesCentralizerComplementCurrentSummand.contains(
-          dynkinIndicesCurrentSummand
+        !dynkinIndicesCentralizerComplementCurrentSummand.
+        containsAtLeastOneCopyOfEach(
+          dynkinIndicesCurrentSummand, &firstNotFound
         )
       ) {
         std::stringstream reportStream;
@@ -2975,7 +2977,9 @@ bool SemisimpleSubalgebras::centralizersComputedToHaveUnsuitableNilpotentOrbits
         << "subalgebras of the original summand, which are: "
         << dynkinIndicesCurrentSummand.toStringCommaDelimited()
         << ". "
-        << "However, that is not the case. "
+        << "However, that is not the case: the Dynkin index: "
+        << firstNotFound
+        << " is missing. "
         << "I can therefore conclude that the Dynkin type "
         << currentType.toString()
         << " is not realizable. "
@@ -3127,7 +3131,12 @@ centralizerOfBaseComputedToHaveUnsuitableNilpotentOrbits() {
     dynkinIndicesNewSummand,
     *this->ownerFieldsForExtraComputation
   );
-  if (dynkinIndicesTheyGotToFitIn.contains(dynkinIndicesNewSummand)) {
+  Rational missingDynkinIndex;
+  if (
+    dynkinIndicesTheyGotToFitIn.containsAtLeastOneCopyOfEach(
+      dynkinIndicesNewSummand, &missingDynkinIndex
+    )
+  ) {
     return false;
   }
   std::stringstream reportStream;
@@ -3149,7 +3158,9 @@ centralizerOfBaseComputedToHaveUnsuitableNilpotentOrbits() {
   << dynkinIndicesTheyGotToFitIn.toStringCommaDelimited()
   << ". If the type was realizable, those would have to contain "
   << "the absolute Dynkin indices of sl(2) subalgebras "
-  << "of the original summand. However, that is not the case. "
+  << "of the original summand. However, Dynkin index: "
+  << missingDynkinIndex
+  << " is missing. "
   << "I can therefore conclude that the Dynkin type "
   << currentType.toString()
   << " is not realizable. "
@@ -5480,18 +5491,22 @@ void CandidateSemisimpleSubalgebra::computePrimalModuleDecomposition() {
   }
   // Part of primalSubalgebraModules has already been computed.
   for (int i = 0; i < this->modulesIsotypicallyMerged.size; i ++) {
-    if (this->modulesIsotypicallyMerged[i][0].isElementCartan()) {
-      for (int j = 0; j < this->modulesIsotypicallyMerged[i].size; j ++) {
-        if (!this->modulesIsotypicallyMerged[i][j].isElementCartan()) {
-          global.fatal
-          << "<br>This is a programming or mathematical error. Module "
-          << this->modulesIsotypicallyMerged[i].toString()
-          << " has elements of the ambient Cartan "
-          << "and elements outside of the ambient Cartan, "
-          << "which is not allowed. "
-          << "<br>Here is a detailed subalgebra printout. "
-          << global.fatal;
-        }
+    if (!this->modulesIsotypicallyMerged[i][0].isElementCartan()) {
+      continue;
+    }
+    for (int j = 0; j < this->modulesIsotypicallyMerged[i].size; j ++) {
+      if (this->modulesIsotypicallyMerged[i][j].isElementCartan()) {
+        continue;
+      }
+      if (!this->modulesIsotypicallyMerged[i][j].isElementCartan()) {
+        global.fatal
+        << "<br>This is a programming or mathematical error. Module "
+        << this->modulesIsotypicallyMerged[i].toString()
+        << " has elements of the ambient Cartan "
+        << "and elements outside of the ambient Cartan, "
+        << "which is not allowed. "
+        << "<br>Here is a detailed subalgebra printout. "
+        << global.fatal;
       }
       this->primalSubalgebraModules.addOnTop(i);
     }
@@ -6519,7 +6534,7 @@ void NilradicalCandidate::computeTheTwoCones() {
     this->ownerModulesNonFernandoKacHighestWeightVectors.size
   ) {
     global.fatal
-    << "Sizes of indexing arrasy in "
+    << "Sizes of indexing array in "
     << "Fernando Kac nilradical candidate don't match. "
     << global.fatal;
   }
@@ -10327,6 +10342,7 @@ bool CandidateSemisimpleSubalgebra::hasHsScaledByTwo(
     if (!this->cartanElementsScaledToActByTwo[counter].isEqualTo(h)) {
       return false;
     }
+    counter ++;
   }
   return true;
 }

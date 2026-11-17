@@ -8,6 +8,7 @@ public:
   int rank;
   CandidateSemisimpleSubalgebra& output;
   bool loadBuiltInGeneratorHintsE8();
+  bool loadBuiltInGeneratorHintsC8();
   bool loadBuiltInGeneratorHintsE6();
   bool loadBuiltInGeneratorHints();
   bool startRealizationWithCartanCentralizerNormalization();
@@ -317,6 +318,11 @@ bool CandidateSemisimpleSubalgebraArbitraryConstants::loadBuiltInGeneratorHints
     CandidateSemisimpleSubalgebraArbitraryConstants::
     loadBuiltInGeneratorHintsE8();
   }
+  if (dynkinType == 'C' && rank == 8) {
+    return
+    CandidateSemisimpleSubalgebraArbitraryConstants::
+    loadBuiltInGeneratorHintsC8();
+  }
   return false;
 }
 
@@ -360,6 +366,37 @@ startRealizationWithCartanCentralizerNormalizationInE8() {
   // this->output.centralizerRank = 3;
   // return true;
   // }
+  return false;
+}
+
+bool CandidateSemisimpleSubalgebraArbitraryConstants::
+loadBuiltInGeneratorHintsC8() {
+  DynkinType& type = this->output.weylNonEmbedded->dynkinType;
+  if (type == A(14, 1)) {
+    this->output.unknownNegativeGenerators.clear();
+    this->output.unknownNegativeGenerators.addOnTop(
+      g(- 45) + g(- 47) + g(- 49) + g(- 57) + g(- 60) + g(- 70) + g(- 82)
+    );
+    return true;
+  }
+  if (
+    type == A(40, 1) + A(8, 1) &&
+    this->output.hasHsScaledByTwo(
+      {{10, 16, 18, 20, 22, 24, 26, 14}, {0, 0, 4, 4, 4, 4, 4, 0}}
+    )
+  ) {
+    this->output.notesOnHardCoding =
+    "Computation was solved by solver quickly when ran in isolation "
+    "but consumed too much RAM when ran in the full computation run. ";
+    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
+    10000;
+    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
+    10000;
+    this->output.unknownNegativeGenerators[0] =
+    g(- 1) + g(- 24) + g(- 34) + g(- 37) + g(- 38) + g(- 44);
+    this->output.unknownNegativeGenerators[1] = - g(- 11) + g(- 20);
+    return true;
+  }
   return false;
 }
 

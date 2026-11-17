@@ -7509,20 +7509,18 @@ attemptToSolveSystemFinal() {
   this->configurePolynomialSystem();
   this->transformedSystem = this->systemToSolveMixedRelationsFirst;
   ProgressReport report;
+  std::string hintString =
+  this->flagUsedBuiltInRealization ?
+  "<br><b style='color:green'>Subalgebra has built-in hints. </b>" :
+  "<br><b style='color:blue'>No built-in hints found. </b>";
   report.reportStream()
   << "<hr>In order to realize type "
   << this->weylNonEmbedded->dynkinType.toString()
   << " in "
   << this->owner->owner->toStringLieAlgebraName()
   << " I need to solve the following system."
-  << this->toStringSystemPart2();
-  if (this->flagUsedBuiltInRealization) {
-    report.reportStream()
-    << "<br><b style='color:green'>Subalgebra has built-in hints. </b>";
-  } else {
-    report.reportStream()
-    << "<br><b style='color:blue'>No built-in hints found. </b>";
-  }
+  << this->toStringSystemPart2()
+  << hintString;
   report.report();
   this->configuredSystemToSolve.solveSerreLikeSystem(this->transformedSystem);
   if (this->configuredSystemToSolve.flagSystemSolvedOverBaseField) {

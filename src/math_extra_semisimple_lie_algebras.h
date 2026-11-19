@@ -181,6 +181,9 @@ public:
   // Returns the owner semisimple Lie algebra.
   // Crashes if the map is zero (uninitialized map is automatically zero).
   SemisimpleLieAlgebra& owner();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return this->imagesChevalleyGenerators.byteSizeOwnedThroughPointers();
+  }
 };
 
 // From
@@ -344,6 +347,7 @@ public:
   List<int> universalEnvelopingGeneratorOrder;
   bool flagHasNilradicalOrder;
   bool flagDeallocated;
+  int64_t byteSizeOwnedThroughPointers() const;
   bool hasComputedStructureConstants();
   unsigned int hashFunction() const {
     return this->hashFunction(*this);
@@ -735,6 +739,9 @@ public:
     return output;
   }
   Weight(): owner(nullptr) {}
+  int64_t byteSizeOwnedThroughPointers() const {
+    return this->weightFundamentalCoordinates.byteSizeOwnedThroughPointers();
+  }
   void checkNonZeroOwner() const {
     if (this->owner != nullptr) {
       return;

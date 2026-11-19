@@ -296,6 +296,18 @@ public:
     this->releaseMemory();
     this->flagDeallocated = true;
   }
+  int64_t byteSizeOwnedThroughPointers() const {
+    if (this->elements == nullptr) {
+      return 0;
+    }
+    int64_t result = this->actualNumberOfRows * sizeof(Coefficient*);
+    for (int i = 0; i < this->actualNumberOfRows; i ++) {
+      for (int j = 0; j < this->actualNumberOfColumns; j ++) {
+        result += RamUsageComputation::byteSize(this->elements[i][j]);
+      }
+    }
+    return result;
+  }
   void transpose() {
     if (this->numberOfColumns == this->numberOfRows) {
       for (int i = 0; i < this->numberOfRows; i ++) {
@@ -2005,6 +2017,11 @@ struct MathMLAndLatex {
   bool operator==(const MathMLAndLatex& other) const;
   void operator=(const std::string& other);
   std::string toString() const;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    RamUsageComputation::byteSizeOwnedThroughPointers(this->latex) +
+    RamUsageComputation::byteSizeOwnedThroughPointers(this->mathML);
+  }
 };
 
 class FormatExpressions {
@@ -2068,6 +2085,32 @@ public:
   std::string polynomialLatexLetter(int index) const;
   std::string polynomialMathMLLetter(int index) const;
   FormatExpressions();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    RamUsageComputation::byteSizeOwnedThroughPointers(
+      this->chevalleyGGeneratorLetter
+    ) +
+    RamUsageComputation::byteSizeOwnedThroughPointers(
+      this->chevalleyHGeneratorLetter
+    ) +
+    this->fundamentalWeightLetter.byteSizeOwnedThroughPointers() +
+    this->polynomialDefaultLetter.byteSizeOwnedThroughPointers() +
+    this->weylAlgebraDefaultLetter.byteSizeOwnedThroughPointers() +
+    this->customPlusSign.byteSizeOwnedThroughPointers() +
+    RamUsageComputation::byteSizeOwnedThroughPointers(
+      this->customCoefficientMonomialSeparator
+    ) +
+    this->finiteDimensionalRepresentationLetter.byteSizeOwnedThroughPointers()
+    +
+    RamUsageComputation::byteSizeOwnedThroughPointers(this->simpleRootLetter) +
+    this->polynomialAlphabet.byteSizeOwnedThroughPointers() +
+    this->weylAlgebraLetters.byteSizeOwnedThroughPointers() +
+    this->vectorSpaceEiBasisNames.byteSizeOwnedThroughPointers() +
+    this->ambientCartanSymmetricInverseScale.byteSizeOwnedThroughPointers() +
+    RamUsageComputation::byteSizeOwnedThroughPointers(
+      this->suffixLinearCombination
+    );
+  }
   static FormatExpressions* defaultFormat();
   void makePolynomialAlphabetLetters(
     const std::string& inputDefaultLetter, int letterCount

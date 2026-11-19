@@ -788,6 +788,7 @@ public:
     FormatExpressions* format = nullptr,
     MathExpressionFormattingProperties* outputProperties = nullptr
   );
+  int64_t byteSizeOwnedThroughPointers() const;
   std::string toString(FormatExpressions* format = nullptr);
   std::string toStringCppConjugacyClasses(FormatExpressions* format = nullptr);
   std::string toStringCppCharTable(FormatExpressions* format = nullptr);
@@ -1417,11 +1418,7 @@ public:
   void computeOuterAutomorphisms();
   WeylGroupAutomorphisms();
   ~WeylGroupAutomorphisms();
-  int64_t byteSize() const {
-    return
-    this->outerAutomorphisms.byteSizeOwnedThroughPointers() +
-    this->allElements.byteSizeOwnedThroughPointers();
-  }
+  int64_t byteSizeOwnedThroughPointers() const;
   template <class Coefficient>
   bool generateOuterOrbit(
     Vectors<Coefficient>& weights,
@@ -2018,6 +2015,14 @@ public:
     const List<ElementGroup>& inputGenerators,
     const ElementRepresentation& inputElement
   );
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->privateLayer1.byteSizeOwnedThroughPointers() +
+    this->privateLayer2.byteSizeOwnedThroughPointers() +
+    this->privateLayer3.byteSizeOwnedThroughPointers() +
+    this->bufferRepresentationElement.byteSizeOwnedThroughPointers() +
+    this->groupGeneratingElements.byteSizeOwnedThroughPointers();
+  }
 };
 
 template <typename Coefficient>
@@ -2075,6 +2080,14 @@ public:
   std::string toStringSize() const;
   bool checkConsistency();
   void computeSize();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->orbitBuffer.byteSizeOwnedThroughPointers() +
+    this->orbitDefiningElement.byteSizeOwnedThroughPointers() +
+    this->computedSize.byteSizeOwnedThroughPointers() +
+    this->iteratorMinimizeRAM.byteSizeOwnedThroughPointers() +
+    this->iteratorRational.byteSizeOwnedThroughPointers();
+  }
   void initialize(
     const List<ElementWeylGroupAutomorphisms>& inputGenerators,
     const Vector<Rational>& inputElement,
@@ -2557,15 +2570,7 @@ public:
   Vectors<Rational> rootsOfBorel;
   SubgroupWeylGroupAutomorphismsGeneratedByRootReflectionsAndAutomorphisms();
   ~SubgroupWeylGroupAutomorphismsGeneratedByRootReflectionsAndAutomorphisms();
-  int64_t byteSize() const {
-    return
-    this->allElements.byteSizeOwnedThroughPointers() +
-    this->representativesQuotientAmbientOrder.byteSizeOwnedThroughPointers() +
-    this->simpleRootsInner.byteSizeOwnedThroughPointers() +
-    this->externalAutomorphisms.byteSizeOwnedThroughPointers() +
-    this->rootSubsystem.byteSizeOwnedThroughPointers() +
-    this->rootsOfBorel.byteSizeOwnedThroughPointers();
-  }
+  int64_t byteSizeOwnedThroughPointers() const;
   bool checkInitialization();
   void toString(std::string& output, bool displayElements);
   void getGroupElementsIndexedAsAmbientGroup(List<ElementWeylGroup>& output);

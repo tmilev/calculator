@@ -8607,6 +8607,12 @@ void WeylGroupData::makeArbitrarySimple(
   this->makeFromDynkinType(inputType);
 }
 
+int64_t WeylGroupAutomorphisms::byteSizeOwnedThroughPointers() const {
+  return
+  this->outerAutomorphisms.byteSizeOwnedThroughPointers() +
+  this->allElements.byteSizeOwnedThroughPointers();
+}
+
 WeylGroupAutomorphisms::WeylGroupAutomorphisms() {
   this->flagAllOuterAutosComputed = false;
   this->flagDeallocated = false;
@@ -9294,6 +9300,24 @@ int WeylGroupData::numberOfRootsConnectedTo(
   return result;
 }
 
+int64_t WeylGroupData::byteSizeOwnedThroughPointers() const {
+  return
+  this->fundamentalToSimpleCoordinates.byteSizeOwnedThroughPointers() +
+  this->simpleToFundamentalCoordinates.byteSizeOwnedThroughPointers() +
+  this->matrixSendsSimpleVectorsToEpsilonVectors.byteSizeOwnedThroughPointers()
+  +
+  this->dynkinType.byteSizeOwnedThroughPointers() +
+  this->cartanSymmetricSmall.byteSizeOwnedThroughPointers() +
+  this->cartanSymmetric.byteSizeOwnedThroughPointers() +
+  this->coCartanSymmetric.byteSizeOwnedThroughPointers() +
+  this->rho.byteSizeOwnedThroughPointers() +
+  this->rhoOrbit.byteSizeOwnedThroughPointers() +
+  this->rootSystem.byteSizeOwnedThroughPointers() +
+  this->rootsOfBorel.byteSizeOwnedThroughPointers() +
+  this->ccCarterLabels.byteSizeOwnedThroughPointers() +
+  this->irrepsCarterLabels.byteSizeOwnedThroughPointers();
+}
+
 void WeylGroupData::computeRho(bool recompute) {
   if (this->rootSystem.size == 0 || recompute) {
     this->generateRootSystem();
@@ -9735,6 +9759,18 @@ drawContour(
     }
   }
   return true;
+}
+
+int64_t
+SubgroupWeylGroupAutomorphismsGeneratedByRootReflectionsAndAutomorphisms::
+byteSizeOwnedThroughPointers() const {
+  return
+  this->allElements.byteSizeOwnedThroughPointers() +
+  this->representativesQuotientAmbientOrder.byteSizeOwnedThroughPointers() +
+  this->simpleRootsInner.byteSizeOwnedThroughPointers() +
+  this->externalAutomorphisms.byteSizeOwnedThroughPointers() +
+  this->rootSubsystem.byteSizeOwnedThroughPointers() +
+  this->rootsOfBorel.byteSizeOwnedThroughPointers();
 }
 
 SubgroupWeylGroupAutomorphismsGeneratedByRootReflectionsAndAutomorphisms::

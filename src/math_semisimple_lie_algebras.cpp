@@ -631,6 +631,17 @@ std::string SemisimpleLieAlgebra::FileNames::fileNameWithPathStructureConstants
   return fileName.str();
 }
 
+int64_t SemisimpleLieAlgebra::byteSizeOwnedThroughPointers() const {
+  return
+  this->cachedKillingSquareOfDualOfAmbientLongRoot.byteSizeOwnedThroughPointers
+  () +
+  this->weylGroup.byteSizeOwnedThroughPointers() +
+  this->chevalleyConstants.byteSizeOwnedThroughPointers() +
+  this->computedChevalleyConstants.byteSizeOwnedThroughPointers() +
+  this->lieBrackets.byteSizeOwnedThroughPointers() +
+  this->universalEnvelopingGeneratorOrder.byteSizeOwnedThroughPointers();
+}
+
 void SemisimpleLieAlgebra::computeChevalleyConstants() {
   STACK_TRACE("SemisimpleLieAlgebra::computeChevalleyConstants");
   this->weylGroup.computeRho(true);

@@ -30,6 +30,7 @@ public:
     static const std::string basic;
     static const std::string expressions;
     static const std::string scientific;
+    static const std::string memory;
     static const std::string courses;
     static const std::string performance;
   };
@@ -682,6 +683,17 @@ public:
   static bool builds();
   static bool oneMakeBuild(const std::string& buildCommand);
   static bool webAssemblyBuild();
+};
+
+class RamUsageComputationTest {
+public:
+  static bool all();
+  static bool primitives();
+  static bool matrix();
+  static bool largeInteger();
+  static bool algebraicNumber();
+  static bool elementZmodP();
+  static bool polynomial();
 };
 } // namespace: Testing.
 #endif

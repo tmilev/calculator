@@ -234,12 +234,12 @@ SOURCES_RELATIVE_PATH=\
     multitasking.cpp \
     network.cpp \
     random_system.cpp \
-    ram_usage_computation.cpp \
     source_code_formatter.cpp \
     string_constants.cpp \
     symmetric_groups_and_generalizations.cpp \
     system_functions.cpp \
     test.cpp \
+    ram_usage_computation_test.cpp \
     math_vectors_test.cpp \
     main.cpp \
     transport_layer_security.cpp \

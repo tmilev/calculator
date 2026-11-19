@@ -779,6 +779,7 @@ SOURCES += \
   math_semisimple_lie_subalgebras_test.cpp \
   math_vector_partition_functions.cpp \
   math_vectors_test.cpp \
+  ram_usage_computation_test.cpp \
   multiprocessing.cpp \
   multitasking.cpp \
   network.cpp \
@@ -2306,7 +2307,6 @@ SOURCES += \
    #openssl/util/check-format-test-negatives.c \
    #openssl/util/check-format-test-positives.c \
    #openssl/util/quicserver.c \
-  ram_usage_computation.cpp \
     random.cpp \
     random_system.cpp \
     source_code_formatter.cpp \

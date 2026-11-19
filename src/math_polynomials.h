@@ -395,6 +395,9 @@ public:
   bool compareLeftGreaterThanRight(
     const Polynomial<Coefficient>& left, const Polynomial<Coefficient>& right
   ) const;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return 0;
+  }
 };
 
 template <class Coefficient>
@@ -842,6 +845,16 @@ public:
   // Set to non-positive for no computation limits.
   int64_t maximumComputations;
   FormatExpressions format;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->original.byteSizeOwnedThroughPointers() +
+    this->current.byteSizeOwnedThroughPointers() +
+    this->constantFactor.byteSizeOwnedThroughPointers() +
+    this->reduced.byteSizeOwnedThroughPointers() +
+    this->nonReduced.byteSizeOwnedThroughPointers() +
+    RamUsageComputation::byteSizeOwnedThroughPointers(this->algorithm) +
+    this->format.byteSizeOwnedThroughPointers();
+  }
   bool basicChecks(std::stringstream* commentsOnFailure);
   // Factors the polynomial. Returns true if the polynomial is
   // probably fully factored.
@@ -1030,6 +1043,24 @@ public:
     int remainderIndex, int& currentSlideNumber
   );
   PolynomialDivisionReport();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->highlightMonomialsDivisors.byteSizeOwnedThroughPointers() +
+    this->fcAnswerMonomialsQuotients.byteSizeOwnedThroughPointers() +
+    this->fcAnswerMonomialsRemainders.byteSizeOwnedThroughPointers() +
+    this->fcAnswerMonomialsSubtrahends.byteSizeOwnedThroughPointers() +
+    this->fcAnswerMonomialsDivisors.byteSizeOwnedThroughPointers() +
+    this->firstNonZeroIndicesPerIntermediateSubtracand.
+    byteSizeOwnedThroughPointers() +
+    this->intermediateSelectedDivisors.byteSizeOwnedThroughPointers() +
+    this->uncoverAllMonomialsQuotients.byteSizeOwnedThroughPointers() +
+    this->uncoverAllMonomialsRemainders.byteSizeOwnedThroughPointers() +
+    this->uncoverAllMonomialsSubtrahends.byteSizeOwnedThroughPointers() +
+    this->uncoverAllMonomialsDivisors.byteSizeOwnedThroughPointers() +
+    this->uncoverMonomialsFinalRemainder.byteSizeOwnedThroughPointers() +
+    this->additionalHighlightFinalRemainder.byteSizeOwnedThroughPointers() +
+    RamUsageComputation::byteSizeOwnedThroughPointers(this->divisionLog);
+  }
 };
 
 template <class Coefficient>
@@ -1040,6 +1071,12 @@ public:
   Coefficient leadingCoefficient;
   std::string toString(FormatExpressions* format) const;
   std::string toStringShort(FormatExpressions* format) const;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->element.byteSizeOwnedThroughPointers() +
+    this->leadingMonomial.byteSizeOwnedThroughPointers() +
+    this->leadingCoefficient.byteSizeOwnedThroughPointers();
+  }
 };
 
 template <class Coefficient>
@@ -1074,6 +1111,16 @@ public:
   bool flagGeneratedAllSymmetricDifferenceCandidates;
   MemorySaving<PolynomialDivisionReport<Coefficient> > divisionReport;
   FormatExpressions format;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->polynomialOrder.byteSizeOwnedThroughPointers() +
+    this->remainderDivision.byteSizeOwnedThroughPointers() +
+    this->quotients.byteSizeOwnedThroughPointers() +
+    this->basisCandidates.byteSizeOwnedThroughPointers() +
+    this->basis.byteSizeOwnedThroughPointers() +
+    this->divisionReport.byteSizeOwnedThroughPointers() +
+    this->format.byteSizeOwnedThroughPointers();
+  }
   int nextPseudorandomCandidateIndex();
   int nextPseudorandomBasisIndex();
   int nextPseudorandomIndex(int modulus);
@@ -1175,6 +1222,11 @@ public:
   int preferredVariableForArbitrarySubstitutionProvider(
     Selection& variablesToSolveFor, int bestHeursticCandidate
   );
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->arbitrarySubstitutions.byteSizeOwnedThroughPointers() +
+    this->sampleCoefficient.byteSizeOwnedThroughPointers();
+  }
 };
 
 template <class Coefficient>
@@ -1217,6 +1269,18 @@ public:
   List<PolynomialSubstitution<Coefficient> > impliedSubstitutions;
   ArbitrarySubstitutionsProvider<Coefficient> substitutionsProvider;
   PolynomialSystem();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->sampleCoefficient.byteSizeOwnedThroughPointers() +
+    this->gaussianEliminatedSystem.byteSizeOwnedThroughPointers() +
+    this->hintEquations.byteSizeOwnedThroughPointers() +
+    this->groebner.byteSizeOwnedThroughPointers() +
+    this->computationUsedInRecursiveCalls.byteSizeOwnedThroughPointers() +
+    this->systemSolution.byteSizeOwnedThroughPointers() +
+    this->solutionsFound.byteSizeOwnedThroughPointers() +
+    this->impliedSubstitutions.byteSizeOwnedThroughPointers() +
+    this->substitutionsProvider.byteSizeOwnedThroughPointers();
+  }
   void solveSerreLikeSystem(List<Polynomial<Coefficient> >& inputSystem);
   bool isImpliedLinearSubstitution(
     const Polynomial<Coefficient>& inputPolynomial,

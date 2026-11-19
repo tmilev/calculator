@@ -43,6 +43,13 @@ public:
     result.adjointAction = this->adjointAction - other.adjointAction;
     return result;
   }
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->h.byteSizeOwnedThroughPointers() +
+    this->adjointAction.byteSizeOwnedThroughPointers() +
+    this->e.byteSizeOwnedThroughPointers() +
+    this->f.byteSizeOwnedThroughPointers();
+  }
 };
 
 class CentralizerComputer;
@@ -97,6 +104,22 @@ public:
   bool isLinkedTo(const CartanElementCandidate& maybeBelongsToComponent) const;
   std::string toString(FormatExpressions* format) const;
   bool compute();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->dualsToRoots.byteSizeOwnedThroughPointers() +
+    this->dualsToRootsAlgebraic.byteSizeOwnedThroughPointers() +
+    this->definingSemisimpleElement.byteSizeOwnedThroughPointers() +
+    this->positiveDualsOfRootSpaces.byteSizeOwnedThroughPointers() +
+    this->simpleDualsOfRootSpaces.byteSizeOwnedThroughPointers() +
+    this->simpleDualsOfRootSpacesAmbientAdjoint.byteSizeOwnedThroughPointers()
+    +
+    this->dynkinDiagramComputer.byteSizeOwnedThroughPointers() +
+    this->coSymmetricCartanMatrixCentralizerAmbientKilling.
+    byteSizeOwnedThroughPointers() +
+    this->simpleType.byteSizeOwnedThroughPointers() +
+    this->killingSquareProductShortestDual.byteSizeOwnedThroughPointers() +
+    RamUsageComputation::byteSizeOwnedThroughPointers(this->label);
+  }
   SimpleSubalgebraComponent();
 };
 
@@ -288,6 +311,24 @@ public:
   );
   std::string toStringType(FormatExpressions* format) const;
   std::string toString(FormatExpressions* format) const;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    RamUsageComputation::byteSizeOwnedThroughPointers(this->label) +
+    this->dynkinIndexOfCentralizedComponent.byteSizeOwnedThroughPointers() +
+    this->generatorsToCentralize.byteSizeOwnedThroughPointers() +
+    this->centralizerBasis.byteSizeOwnedThroughPointers() +
+    this->centralizerBasisOverAlgebraicNumbers.byteSizeOwnedThroughPointers() +
+    this->centralizerIntersectedWithAmbientCartan.byteSizeOwnedThroughPointers(
+    ) +
+    this->semisimpleElement.byteSizeOwnedThroughPointers() +
+    this->centralizerCartan.byteSizeOwnedThroughPointers() +
+    this->centralizerCartanCandidates.byteSizeOwnedThroughPointers() +
+    this->semisimpleElementAdjointEigenvalueFinder.byteSizeOwnedThroughPointers
+    () +
+    this->dualsOfRootSpaces.byteSizeOwnedThroughPointers() +
+    this->simpleComponents.byteSizeOwnedThroughPointers() +
+    this->typeIfKnown.byteSizeOwnedThroughPointers();
+  }
   bool compute();
 };
 
@@ -431,6 +472,40 @@ public:
     LinearMapSemisimpleLieAlgebra<Polynomial<AlgebraicNumber> >*
     cartanInvolutionPreservedByEMinusF
   );
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->lengthHSquared.byteSizeOwnedThroughPointers() +
+    this->candidateH.byteSizeOwnedThroughPointers() +
+    this->hAlgebraic.byteSizeOwnedThroughPointers() +
+    this->participatingPositiveRoots.byteSizeOwnedThroughPointers() +
+    this->rootsWithScalar2WithH.byteSizeOwnedThroughPointers() +
+    this->preferredAmbientSimpleBasis.byteSizeOwnedThroughPointers() +
+    this->hElement.byteSizeOwnedThroughPointers() +
+    this->eElement.byteSizeOwnedThroughPointers() +
+    this->fElement.byteSizeOwnedThroughPointers() +
+    this->eUnknown.byteSizeOwnedThroughPointers() +
+    this->fUnknown.byteSizeOwnedThroughPointers() +
+    this->eArbitraryUnknown.byteSizeOwnedThroughPointers() +
+    this->hPolynomialRational.byteSizeOwnedThroughPointers() +
+    this->hPolynomialAlgebraic.byteSizeOwnedThroughPointers() +
+    this->fArbitrary.byteSizeOwnedThroughPointers() +
+    this->systemArbitraryMatrix.byteSizeOwnedThroughPointers() +
+    this->systemArbitraryColumnVector.byteSizeOwnedThroughPointers() +
+    this->eBracketFMinusHArbitraryUnknown.byteSizeOwnedThroughPointers() +
+    this->eBracketFMinusHUnknown.byteSizeOwnedThroughPointers() +
+    this->eKostantSekiguchiUnknown.byteSizeOwnedThroughPointers() +
+    this->fKostantSekiguchiUnknown.byteSizeOwnedThroughPointers() +
+    this->eBracketFMinusHUnknownKostantSekiguchi.byteSizeOwnedThroughPointers()
+    +
+    this->systemToSolveKostantSekiguchi.byteSizeOwnedThroughPointers() +
+    this->systemToSolveArbitrary.byteSizeOwnedThroughPointers() +
+    this->systemToSolve.byteSizeOwnedThroughPointers() +
+    this->eKostantSekiguchi.byteSizeOwnedThroughPointers() +
+    this->fKostantSekiguchi.byteSizeOwnedThroughPointers() +
+    this->eMinusFUnknown.byteSizeOwnedThroughPointers() +
+    this->involutionAppliedToEMinusF.byteSizeOwnedThroughPointers() +
+    RamUsageComputation::byteSizeOwnedThroughPointers(this->globalLabel);
+  }
 };
 
 class SlTwoSubalgebra {
@@ -513,6 +588,7 @@ public:
   involutionAppliedToEMinusF;
   Rational lengthHSquared;
   CentralizerComputer centralizerComputer;
+  int64_t byteSizeOwnedThroughPointers() const;
   void fromSlTwoSubalgebraCandidate(const SlTwoSubalgebraCandidate& input);
   void initialize();
   SlTwoSubalgebra() {
@@ -697,6 +773,7 @@ public:
     return this->getOwner() == other.getOwner();
   }
   bool checkConsistency() const;
+  int64_t byteSizeOwnedThroughPointers() const;
   bool checkMinimalContainingRootSubalgebras() const;
   void checkInitialization() const;
   WeylGroupData& getOwnerWeyl() const {

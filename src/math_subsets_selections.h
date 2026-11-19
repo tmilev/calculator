@@ -48,6 +48,11 @@ public:
   std::string toString() const;
   std::string toMathML() const;
   void incrementSelection();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->elements.byteSizeOwnedThroughPointers() +
+    this->selected.byteSizeOwnedThroughPointers();
+  }
   bool incrementReturnFalseIfPastLast() {
     this->incrementSelection();
     if (this->cardinalitySelection == 0) {

@@ -98,6 +98,7 @@ public:
   ConeRelation() {
     this->indexOwnerRootSubalgebra = - 1;
   }
+  int64_t byteSizeOwnedThroughPointers() const;
 };
 
 class ConeRelations: public HashedList<ConeRelation> {
@@ -121,6 +122,7 @@ public:
     this->flagIncludeCoordinateRepresentation = false;
     this->flagIncludeSubalgebraDataInDebugString = false;
   }
+  int64_t byteSizeOwnedThroughPointers() const;
 };
 
 class SlTwoSubalgebraCandidate;
@@ -210,6 +212,7 @@ public:
   List<List<int> > potentialExtensionRootPermutations;
   List<DynkinType> potentialExtensionDynkinTypes;
   VectorSparse<Rational> moduleDecompositionAmbientAlgebraDimensionsOnly;
+  int64_t byteSizeOwnedThroughPointers() const;
   RootSubalgebra();
   ~RootSubalgebra() {
     this->flagDeallocated = true;
@@ -505,6 +508,7 @@ public:
   bool flagPrintGAPInput;
   bool flagPrintParabolicPseudoParabolicInfo;
   bool flagComputeInclusions;
+  int64_t byteSizeOwnedThroughPointers() const;
   SemisimpleLieAlgebra& getOwnerSemisimpleLieAlgebra() const;
   WeylGroupData& getOwnerWeyl() const;
   bool checkInitialization() const;

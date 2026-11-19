@@ -33,6 +33,9 @@ public:
   // respect to the simple coordinates of the weights of the generators.
   int generatorIndex;
   ChevalleyGenerator(): owner(nullptr), generatorIndex(- 1) {}
+  int64_t byteSizeOwnedThroughPointers() const {
+    return 0;
+  }
   friend std::ostream& operator<<(
     std::ostream& output, const ChevalleyGenerator& generator
   ) {
@@ -370,6 +373,18 @@ public:
   int rankTotal();
   int numberRootsGeneratedByDiagram();
   void sort();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->ambientRootSystem.byteSizeOwnedThroughPointers() +
+    this->ambientBilinearForm.byteSizeOwnedThroughPointers() +
+    this->simpleBasesConnectedComponents.byteSizeOwnedThroughPointers() +
+    this->simpleComponentTypes.byteSizeOwnedThroughPointers() +
+    this->indicesThreeNodes.byteSizeOwnedThroughPointers() +
+    this->indicesEnds.byteSizeOwnedThroughPointers() +
+    this->sameTypeComponents.byteSizeOwnedThroughPointers() +
+    this->indexUniComponent.byteSizeOwnedThroughPointers() +
+    this->indexInUniComponent.byteSizeOwnedThroughPointers();
+  }
   void getDynkinType(DynkinType& output) const;
   void swapDynkinStrings(int i, int j);
   // Gets the index of the first simple component in the simpleComponentTypes

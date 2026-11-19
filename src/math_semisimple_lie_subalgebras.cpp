@@ -3473,6 +3473,200 @@ std::string SemisimpleSubalgebras::toStringCurrentChain(
   return out.str();
 }
 
+int64_t NilradicalCandidate::byteSizeOwnedThroughPointers() const {
+  return
+  RamUsageComputation::byteSizeOwnedThroughPointers(this->FKnilradicalLog) +
+  this->leviDiagramAmbient.byteSizeOwnedThroughPointers() +
+  this->leviDiagramSmall.byteSizeOwnedThroughPointers() +
+  this->nilradicalSelection.byteSizeOwnedThroughPointers() +
+  this->coneIntersection.byteSizeOwnedThroughPointers() +
+  this->coneStrongIntersection.byteSizeOwnedThroughPointers() +
+  this->coneRelativelyStrongIntersection.byteSizeOwnedThroughPointers() +
+  this->coneSeparatingNormal.byteSizeOwnedThroughPointers() +
+  this->nilradicalWeights.byteSizeOwnedThroughPointers() +
+  this->nonFernandoKacHighestWeights.byteSizeOwnedThroughPointers() +
+  this->nonFernandoKacHighestWeightsStronglyTwoSided.
+  byteSizeOwnedThroughPointers() +
+  this->ownerModulesNilradicalElements.byteSizeOwnedThroughPointers() +
+  this->ownerModulesNonFernandoKacHighestWeightVectors.
+  byteSizeOwnedThroughPointers() +
+  this->leviRootsAmbient.byteSizeOwnedThroughPointers() +
+  this->leviRootsSmallPrimalFundamentalCoordinates.byteSizeOwnedThroughPointers
+  () +
+  this->nonFernandoKacHighestWeightVectors.byteSizeOwnedThroughPointers() +
+  this->nonFernandoKacHighestVectorsStronglyTwoSided.
+  byteSizeOwnedThroughPointers() +
+  this->nilradical.byteSizeOwnedThroughPointers() +
+  this->nilradicalElementOpposites.byteSizeOwnedThroughPointers() +
+  this->nilradicalSubselection.byteSizeOwnedThroughPointers() +
+  this->nilradicalSubset.byteSizeOwnedThroughPointers() +
+  this->nonFernandoKacHighestWeightVectorsStrongRelativeToSubset.
+  byteSizeOwnedThroughPointers() +
+  this->nilradicalSubsetWeights.byteSizeOwnedThroughPointers() +
+  this->nonFernandoKacHighestWeightVectorsStrongRelativeToSubsetWeights.
+  byteSizeOwnedThroughPointers();
+}
+
+int64_t CandidateSemisimpleSubalgebra::WConjecture::
+byteSizeOwnedThroughPointers() const {
+  return
+  this->basisCentralizerOfHInP.byteSizeOwnedThroughPointers() +
+  this->basisCentralizerOfH.byteSizeOwnedThroughPointers() +
+  this->basisCentralizerOfSl2.byteSizeOwnedThroughPointers() +
+  this->basisCentralizerOfSl2InP.byteSizeOwnedThroughPointers() +
+  this->basisCentralizerOfSl2InK.byteSizeOwnedThroughPointers() +
+  this->basisOrthogonalComplementOfCentralizerOfSl2InP.
+  byteSizeOwnedThroughPointers() +
+  this->
+  basisOrthogonalComplementCentralizerSl2InPIntersectedWithCentralizerOfHInP.
+  byteSizeOwnedThroughPointers() +
+  this->triplesNotViolatingWConjecture.byteSizeOwnedThroughPointers() +
+  this->triplesViolatingWConjecture.byteSizeOwnedThroughPointers() +
+  this->elementE.byteSizeOwnedThroughPointers() +
+  this->genericNegativeOneWeightElement.byteSizeOwnedThroughPointers() +
+  this->adEOfGenericNegativeOneWeightElement.byteSizeOwnedThroughPointers();
+}
+
+int64_t CandidateSemisimpleSubalgebra::byteSizeOwnedThroughPointers() const {
+  return
+  this->cartanSubalgebrasByComponentScaledToActByTwo.
+  byteSizeOwnedThroughPointers() +
+  this->ratiosKillingsByComponent.byteSizeOwnedThroughPointers() +
+  this->cartanElementsScaledToActByTwo.byteSizeOwnedThroughPointers() +
+  this->cartanElementsScaledToActByTwoInOrderOfCreation.
+  byteSizeOwnedThroughPointers() +
+  this->bilinearFormSimplePrimal.byteSizeOwnedThroughPointers() +
+  this->bilinearFormFundamentalPrimal.byteSizeOwnedThroughPointers() +
+  this->
+  inducedEmbeddingPrimalFundamentalCoordinatesIntoSimpleAmbientCoordinates.
+  byteSizeOwnedThroughPointers() +
+  this->matrixMultiplyFundamentalCoordinatesToGetSimple.
+  byteSizeOwnedThroughPointers() +
+  this->positiveGenerators.byteSizeOwnedThroughPointers() +
+  this->negativeGenerators.byteSizeOwnedThroughPointers() +
+  this->basis.byteSizeOwnedThroughPointers() +
+  this->fullBasisByModules.byteSizeOwnedThroughPointers() +
+  this->fullBasisOwnerModules.byteSizeOwnedThroughPointers() +
+  this->unknownPositiveGenerators.byteSizeOwnedThroughPointers() +
+  this->unknownNegativeGenerators.byteSizeOwnedThroughPointers() +
+  this->unknownCartanCentralizerBasis.byteSizeOwnedThroughPointers() +
+  this->involvedPositiveGenerators.byteSizeOwnedThroughPointers() +
+  this->involvedNegativeGenerators.byteSizeOwnedThroughPointers() +
+  this->involvedPositiveRoots.byteSizeOwnedThroughPointers() +
+  this->characterFundamentalCoordinatesRelativeToCartan.
+  byteSizeOwnedThroughPointers() +
+  this->characterNonPrimalFundamentalCoordinates.byteSizeOwnedThroughPointers()
+  +
+  this->primalCharacter.byteSizeOwnedThroughPointers() +
+  this->posistiveRootsPerpendicularToPrecedingWeights.
+  byteSizeOwnedThroughPointers() +
+  this->cartanOfCentralizer.byteSizeOwnedThroughPointers() +
+  this->systemToSolve.byteSizeOwnedThroughPointers() +
+  this->systemToSolveMixedRelationsFirst.byteSizeOwnedThroughPointers() +
+  this->subSystemsToSolve.byteSizeOwnedThroughPointers() +
+  this->mixedRelationsToSolve.byteSizeOwnedThroughPointers() +
+  this->transformedSystem.byteSizeOwnedThroughPointers() +
+  this->configuredSystemToSolve.byteSizeOwnedThroughPointers() +
+  this->rootInjectionsFromInducer.byteSizeOwnedThroughPointers() +
+  this->indicesDirectSummandSuperAlgebra.byteSizeOwnedThroughPointers() +
+  this->characterFormat.byteSizeOwnedThroughPointers() +
+  RamUsageComputation::byteSizeOwnedThroughPointers(this->notesOnHardCoding) +
+  this->fernandoKacNilradicalCandidates.byteSizeOwnedThroughPointers() +
+  this->highestVectorsNonSorted.byteSizeOwnedThroughPointers() +
+  this->highestWeightsPrimalNonSorted.byteSizeOwnedThroughPointers() +
+  this->highestWeightsNonPrimalNonSorted.byteSizeOwnedThroughPointers() +
+  this->highestVectors.byteSizeOwnedThroughPointers() +
+  this->highestWeightsPrimal.byteSizeOwnedThroughPointers() +
+  this->highestWeightsNonPrimal.byteSizeOwnedThroughPointers() +
+  this->modules.byteSizeOwnedThroughPointers() +
+  this->modulesSl2Opposite.byteSizeOwnedThroughPointers() +
+  this->modulesIsotypicallyMerged.byteSizeOwnedThroughPointers() +
+  this->weightsModulesNONprimal.byteSizeOwnedThroughPointers() +
+  this->weightsModulesPrimal.byteSizeOwnedThroughPointers() +
+  this->charactersPrimalModules.byteSizeOwnedThroughPointers() +
+  this->charactersPrimalModulesMerged.byteSizeOwnedThroughPointers() +
+  this->rootSystemCentralizerPrimalCoordinates.byteSizeOwnedThroughPointers() +
+  this->rootSystemSubalgebraPrimalCoordinates.byteSizeOwnedThroughPointers() +
+  this->nilradicalPairingTable.byteSizeOwnedThroughPointers() +
+  this->subalgebraModules.byteSizeOwnedThroughPointers() +
+  this->centralizerSubalgebraModules.byteSizeOwnedThroughPointers() +
+  this->primalSubalgebraModules.byteSizeOwnedThroughPointers() +
+  this->oppositeModulesByStructure.byteSizeOwnedThroughPointers() +
+  this->oppositeModulesByCharacter.byteSizeOwnedThroughPointers() +
+  this->modulesWithZeroWeights.byteSizeOwnedThroughPointers() +
+  RamUsageComputation::byteSizeOwnedThroughPointers(this->comments) +
+  RamUsageComputation::byteSizeOwnedThroughPointers(
+    this->nilradicalGenerationLog
+  ) +
+  this->centralizerRank.byteSizeOwnedThroughPointers() +
+  this->centralizerDimension.byteSizeOwnedThroughPointers() +
+  this->centralizerSubDiagram.byteSizeOwnedThroughPointers() +
+  this->centralizerType.byteSizeOwnedThroughPointers() +
+  this->centralizerManualBasis.byteSizeOwnedThroughPointers() +
+  this->killingFormCentralizer.byteSizeOwnedThroughPointers() +
+  this->wConjecture.byteSizeOwnedThroughPointers();
+}
+
+int64_t SemisimpleSubalgebras::WConjecture::byteSizeOwnedThroughPointers()
+const {
+  return
+  this->cartanInvolutionAmbient.byteSizeOwnedThroughPointers() +
+  this->basisPAmbient.byteSizeOwnedThroughPointers() +
+  this->basisKAmbient.byteSizeOwnedThroughPointers() +
+  this->killingForm.byteSizeOwnedThroughPointers() +
+  this->killingFormRescaled.byteSizeOwnedThroughPointers();
+}
+
+int64_t SemisimpleSubalgebras::byteSizeOwnedThroughPointers() const {
+  int64_t result = 0;
+  result += this->currentFormat.byteSizeOwnedThroughPointers();
+  result += this->targetDynkinType.byteSizeOwnedThroughPointers();
+  result += this->slTwoSubalgebras.byteSizeOwnedThroughPointers();
+  result +=
+  this->subalgebrasNonDefaultCartanAndScale.byteSizeOwnedThroughPointers();
+  result +=
+  this->cachedDynkinIndicesSl2subalgebrasSimpleTypes.
+  byteSizeOwnedThroughPointers();
+  result +=
+  this->cachedDynkinSimpleTypesWithComputedSl2Subalgebras.
+  byteSizeOwnedThroughPointers();
+  result += this->orbits.byteSizeOwnedThroughPointers();
+  result += this->orbitHElementLengths.byteSizeOwnedThroughPointers();
+  result += this->orbitDynkinIndices.byteSizeOwnedThroughPointers();
+  result += RamUsageComputation::byteSizeOwnedThroughPointers(this->comments);
+  result +=
+  RamUsageComputation::byteSizeOwnedThroughPointers(
+    this->fileNameToLogComments
+  );
+  result +=
+  RamUsageComputation::byteSizeOwnedThroughPointers(this->fileNamePrefix);
+  result += this->currentSubalgebraChain.byteSizeOwnedThroughPointers();
+  result += this->slTwoSubalgebrasRealForm.byteSizeOwnedThroughPointers();
+  result += this->zeroSubalgebra.byteSizeOwnedThroughPointers();
+  result += this->subalgebras.byteSizeOwnedThroughPointers();
+  result += this->nonRealizedSubalgebras.byteSizeOwnedThroughPointers();
+  result +=
+  RamUsageComputation::byteSizeOwnedThroughPointers(
+    this->displayNameMainFile1NoPath
+  );
+  result +=
+  RamUsageComputation::byteSizeOwnedThroughPointers(
+    this->displayNameMainFile1WithPath
+  );
+  result +=
+  RamUsageComputation::byteSizeOwnedThroughPointers(
+    this->virtualNameMainFile1
+  );
+  result += this->wConjecture.byteSizeOwnedThroughPointers();
+  return result;
+}
+
+std::string SemisimpleSubalgebras::toStringRAMUse() const {
+  std::stringstream out;
+  out << RamUsageComputation::byteSize(*this);
+  return out.str();
+}
+
 std::string SemisimpleSubalgebras::toStringState(FormatExpressions* format) {
   STACK_TRACE("SemisimpleSubalgebras::toStringState");
   std::stringstream out;
@@ -3485,6 +3679,8 @@ std::string SemisimpleSubalgebras::toStringState(FormatExpressions* format) {
   << this->flagRealForms
   << "<br>Has possible subalgebras that we couldn't solve for: "
   << this->flagHasPossibleSubalgebrasWeCouldntSolveFor
+  << "Approximate RAM use: "
+  << this->toStringRAMUse()
   << "<br>Attempting to solve Serre relations: "
   << this->flagAttemptToSolveSystems
   << "<br>Orbit sizes: ";
@@ -3536,6 +3732,14 @@ PossibleExtensionsOfSemisimpleLieSubalgebraState::
 PossibleExtensionsOfSemisimpleLieSubalgebraState() {
   this->numberOfExtensionHsExplored = 0;
   this->numberOfExtensionTypesExplored = 0;
+}
+
+int64_t PossibleExtensionsOfSemisimpleLieSubalgebraState::
+byteSizeOwnedThroughPointers() const {
+  return
+  this->cartanElementsBaseSubalgebra.byteSizeOwnedThroughPointers() +
+  this->possibleExtensionTypes.byteSizeOwnedThroughPointers() +
+  this->extensionHCandidates.byteSizeOwnedThroughPointers();
 }
 
 PossibleExtensionsOfSemisimpleLieSubalgebra::

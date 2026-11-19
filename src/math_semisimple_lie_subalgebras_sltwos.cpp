@@ -497,6 +497,51 @@ void SlTwoSubalgebra::initialize() {
   this->dimensionCentralizer = - 1;
 }
 
+int64_t SlTwoSubalgebra::byteSizeOwnedThroughPointers() const {
+  return
+  this->moduleDecompositionAmbientSubalgebra.byteSizeOwnedThroughPointers() +
+  this->moduleDimensions.byteSizeOwnedThroughPointers() +
+  this->dimensionCentralizerToralPart.byteSizeOwnedThroughPointers() +
+  this->indicesContainingRootSubalgebras.byteSizeOwnedThroughPointers() +
+  this->indicesMinimalContainingRootSubalgebras.byteSizeOwnedThroughPointers()
+  +
+  this->participatingPositiveRoots.byteSizeOwnedThroughPointers() +
+  this->hAlgebraic.byteSizeOwnedThroughPointers() +
+  this->hBracketE.byteSizeOwnedThroughPointers() +
+  this->hBracketF.byteSizeOwnedThroughPointers() +
+  this->eBracketF.byteSizeOwnedThroughPointers() +
+  this->hKnownKostantSekiguchi.byteSizeOwnedThroughPointers() +
+  this->moduleDecompositionMinimalContainingRootSubalgebras.
+  byteSizeOwnedThroughPointers() +
+  this->hElementCorrespondingToCharacteristic.byteSizeOwnedThroughPointers() +
+  this->hCommutingRootSpaces.byteSizeOwnedThroughPointers() +
+  this->diagramM.byteSizeOwnedThroughPointers() +
+  this->hCharacteristic.byteSizeOwnedThroughPointers() +
+  this->preferredAmbientSimpleBasis.byteSizeOwnedThroughPointers() +
+  this->systemArbitraryMatrix.byteSizeOwnedThroughPointers() +
+  this->systemArbitraryColumnVector.byteSizeOwnedThroughPointers() +
+  this->hPolynomialAlgebraic.byteSizeOwnedThroughPointers() +
+  this->fArbitrary.byteSizeOwnedThroughPointers() +
+  this->hElement.byteSizeOwnedThroughPointers() +
+  this->eElement.byteSizeOwnedThroughPointers() +
+  this->fElement.byteSizeOwnedThroughPointers() +
+  this->eArbitraryUnknown.byteSizeOwnedThroughPointers() +
+  this->eUnknown.byteSizeOwnedThroughPointers() +
+  this->fUnknown.byteSizeOwnedThroughPointers() +
+  this->eBracketFMinusHUnknown.byteSizeOwnedThroughPointers() +
+  this->eKostantSekiguchiUnknown.byteSizeOwnedThroughPointers() +
+  this->fKostantSekiguchiUnknown.byteSizeOwnedThroughPointers() +
+  this->eBracketFMinusHUnknownKostantSekiguchi.byteSizeOwnedThroughPointers() +
+  this->systemToSolve.byteSizeOwnedThroughPointers() +
+  this->systemToSolveKostantSekiguchi.byteSizeOwnedThroughPointers() +
+  this->eKostantSekiguchi.byteSizeOwnedThroughPointers() +
+  this->fKostantSekiguchi.byteSizeOwnedThroughPointers() +
+  this->eMinusFUnknown.byteSizeOwnedThroughPointers() +
+  this->involutionAppliedToEMinusF.byteSizeOwnedThroughPointers() +
+  this->lengthHSquared.byteSizeOwnedThroughPointers() +
+  this->centralizerComputer.byteSizeOwnedThroughPointers();
+}
+
 void SlTwoSubalgebra::computeDynkinTypeEmbedded(DynkinType& output) const {
   Rational halfLength = this->lengthHSquared / 2;
   output.makeSimpleType('A', 1, &halfLength);
@@ -757,6 +802,17 @@ void SlTwoSubalgebra::toHTML(std::string& filePath) {
   FileOperations::openFileCreateIfNotPresentVirtual(
     file, "output/" + filePath, false, true, false
   );
+}
+
+int64_t SlTwoSubalgebras::byteSizeOwnedThroughPointers() const {
+  return
+  this->allSubalgebras.byteSizeOwnedThroughPointers() +
+  this->allRealizedHs.byteSizeOwnedThroughPointers() +
+  this->sl2sPerRootSubalgebras.byteSizeOwnedThroughPointers() +
+  this->indicesSl2DecompositionFormulas.byteSizeOwnedThroughPointers() +
+  this->unsuitableHs.byteSizeOwnedThroughPointers() +
+  this->rejectedCandidates.byteSizeOwnedThroughPointers() +
+  this->rootSubalgebras.byteSizeOwnedThroughPointers();
 }
 
 void SlTwoSubalgebras::reset(SemisimpleLieAlgebra& inputOwner) {

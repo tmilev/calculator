@@ -51,6 +51,7 @@ public:
   nonFernandoKacHighestWeightVectorsStrongRelativeToSubsetWeights;
   NilradicalCandidate();
   void reset();
+  int64_t byteSizeOwnedThroughPointers() const;
   void checkInitialization() const;
   bool isStronglySingular(int moduleIndex);
   bool isStronglySingularRelativeToSubset(int nonFernandoKacWeightIndex);
@@ -304,6 +305,7 @@ public:
     ElementSemisimpleLieAlgebra<Polynomial<AlgebraicNumber> >
     adEOfGenericNegativeOneWeightElement;
     WConjecture();
+    int64_t byteSizeOwnedThroughPointers() const;
     void compute(
       CandidateSemisimpleSubalgebra& owner, SlTwoSubalgebra& ownerSl2
     );
@@ -320,6 +322,7 @@ public:
   WConjecture wConjecture;
   bool flagDeallocated;
   CandidateSemisimpleSubalgebra();
+  int64_t byteSizeOwnedThroughPointers() const;
   ~CandidateSemisimpleSubalgebra();
   void reset(SemisimpleSubalgebras* inputOwner = nullptr);
   bool checkConsistency() const;
@@ -586,6 +589,9 @@ public:
   RealizedSemisimpleSubalgebra();
   ~RealizedSemisimpleSubalgebra();
   bool checkAll() const;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return this->content.byteSizeOwnedThroughPointers();
+  }
   std::string toString(FormatExpressions* format) const;
 };
 
@@ -596,6 +602,9 @@ public:
   int indexInOwner;
   NonRealizedSemisimpleSubalgebra();
   ~NonRealizedSemisimpleSubalgebra();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return this->candidate.byteSizeOwnedThroughPointers();
+  }
   bool checkAll() const;
 };
 
@@ -603,6 +612,11 @@ struct DynkinTypeExtension {
 public:
   DynkinType dynkinType;
   List<int> rootInjection;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->dynkinType.byteSizeOwnedThroughPointers() +
+    this->rootInjection.byteSizeOwnedThroughPointers();
+  }
 };
 
 // Encodes the save state of a possible extension of a
@@ -626,6 +640,7 @@ struct PossibleExtensionsOfSemisimpleLieSubalgebraState {
   int numberOfExtensionHsExplored;
   PossibleExtensionsOfSemisimpleLieSubalgebraState();
   std::string toString() const;
+  int64_t byteSizeOwnedThroughPointers() const;
 };
 
 // Encodes a possible extension of a base subalgebra
@@ -660,6 +675,9 @@ public:
   Vector<Rational>& nextCandidateHScaledToActByTwo();
   std::string toString();
   bool checkConsistency();
+  int64_t byteSizeOwnedThroughPointers() const {
+    return this->state.byteSizeOwnedThroughPointers();
+  }
 };
 
 struct SemisimpleSubalgebrasComputationOptions {
@@ -785,6 +803,7 @@ public:
     void computeBeforeSubalgebras(SemisimpleSubalgebras& owner);
     void computeAfterSubalgebras(SemisimpleSubalgebras& owner);
     bool wConjectureHolds(SemisimpleSubalgebras& owner);
+    int64_t byteSizeOwnedThroughPointers() const;
   };
 
   WConjecture wConjecture;
@@ -792,6 +811,7 @@ public:
   // 1. nulltpr.
   // 2. CalculatorConversions::stringFromSemisimpleSubalgebras.
   std::string(*toStringExpressionString)(SemisimpleSubalgebras& input);
+  int64_t byteSizeOwnedThroughPointers() const;
   bool computeCartanElementsScaledToActByTwoInOrderOfCreation(
     CandidateSemisimpleSubalgebra& incoming, std::stringstream& commentsOnError
   );
@@ -900,6 +920,7 @@ public:
   std::string toStringCandidateStatistics(bool showInternals);
   std::string toStringShort() const;
   std::string toStringState(FormatExpressions* format = nullptr);
+  std::string toStringRAMUse() const;
   std::string toStringCurrentChain(FormatExpressions* format = nullptr);
   std::string toStringProgressReport(FormatExpressions* format = nullptr);
   std::string toHTML();

@@ -503,6 +503,13 @@ public:
   bool factorRationalInput(const Polynomial<Rational>& input);
   bool hasRationalPolynomial(Polynomial<Rational>& whichPolynomial);
   std::string toString(FormatExpressions* format = nullptr) const;
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->polynomial.byteSizeOwnedThroughPointers() +
+    this->factorization.byteSizeOwnedThroughPointers() +
+    this->roots.byteSizeOwnedThroughPointers() +
+    this->rootHints.byteSizeOwnedThroughPointers();
+  }
 };
 
 // Attemtps to find a sufficiently simple factorization of the
@@ -542,6 +549,14 @@ public:
     const AlgebraicNumber& eigenValue, Vectors<AlgebraicNumber>& output
   );
   void checkDiagonalElementForEigenvalueCandidacy(int index);
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->eigenvalueFinder.byteSizeOwnedThroughPointers() +
+    this->matrix.byteSizeOwnedThroughPointers() +
+    this->characteristicPolynomial.byteSizeOwnedThroughPointers() +
+    this->eigenValuesWithoutMultiplicity.byteSizeOwnedThroughPointers() +
+    this->eigenvectors.byteSizeOwnedThroughPointers();
+  }
   const PolynomialFactorizationUnivariate<AlgebraicNumber>&
   factorizationMinimalPolynomial() const;
   void extractPossibleEigenvalues();

@@ -30,6 +30,11 @@ public:
   ~ElementZmodP() {
     this->flagDeallocated = true;
   }
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->modulus.byteSizeOwnedThroughPointers() +
+    this->value.byteSizeOwnedThroughPointers();
+  }
   void checkIamInitialized() const;
   bool invert();
   bool isEqualToZero() const {

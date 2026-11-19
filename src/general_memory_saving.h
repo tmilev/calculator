@@ -77,6 +77,12 @@ public:
       this->getElement() = other.getElementConst();
     }
   }
+  int64_t byteSizeOwnedThroughPointers() const {
+    if (this->isZeroPointer()) {
+      return 0;
+    }
+    return RamUsageComputation::byteSize(*this->value);
+  }
 };
 
 #endif

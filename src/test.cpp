@@ -39,6 +39,7 @@ const std::string Test::Suites::basic = "basic";
 const std::string Test::Suites::expressions = "expressions";
 const std::string Test::Suites::API = "api";
 const std::string Test::Suites::scientific = "scientific";
+const std::string Test::Suites::memory = "memory";
 const std::string Test::Suites::performance = "performance";
 
 void Test::run() {
@@ -80,7 +81,12 @@ void Test::run() {
     ChevalleyGeneratorTest::all();
     PartialFractionsTest::all();
     MatrixTest::all();
+    RamUsageComputationTest::all();
     global << Logger::green << "Basic tests completed." << Logger::endL;
+  }
+  if (this->shouldTest(Test::Suites::memory)) {
+    RamUsageComputationTest::all();
+    global << Logger::green << "Memory tests completed." << Logger::endL;
   }
   if (this->shouldTest(Test::Suites::crypto)) {
     ASNObject::initializeNonThreadSafe();

@@ -165,6 +165,11 @@ public:
     }
     return true;
   }
+  int64_t byteSizeOwnedThroughPointers() const {
+    return
+    this->keys.byteSizeOwnedThroughPointers() +
+    this->values.byteSizeOwnedThroughPointers();
+  }
 };
 
 // using C++ 11, not sure if that is a good idea:

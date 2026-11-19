@@ -7,6 +7,110 @@
 #include "math_general_polynomial_computations_advanced_implementation.h" // IWYU pragma: keep: breaks web assembly build.
 #include "math_general_polynomial_computations_basic_implementation.h" // IWYU pragma: keep: breaks the build.
 
+int64_t ConeRelation::byteSizeOwnedThroughPointers() const {
+  return
+  this->alphas.byteSizeOwnedThroughPointers() +
+  this->betas.byteSizeOwnedThroughPointers() +
+  this->alphaCoefficients.byteSizeOwnedThroughPointers() +
+  this->betaCoefficients.byteSizeOwnedThroughPointers() +
+  this->alphaKComponents.byteSizeOwnedThroughPointers() +
+  this->betaKComponents.byteSizeOwnedThroughPointers() +
+  this->diagram.byteSizeOwnedThroughPointers() +
+  this->diagramRelationAndK.byteSizeOwnedThroughPointers() +
+  RamUsageComputation::byteSizeOwnedThroughPointers(this->relationString) +
+  RamUsageComputation::byteSizeOwnedThroughPointers(
+    this->stringConnectedComponents
+  );
+}
+
+int64_t ConeRelations::byteSizeOwnedThroughPointers() const {
+  return
+  this->HashedList<ConeRelation>::byteSizeOwnedThroughPointers() +
+  RamUsageComputation::byteSizeOwnedThroughPointers(this->DebugString) +
+  this->CoordinateReps.byteSizeOwnedThroughPointers();
+}
+
+int64_t RootSubalgebra::byteSizeOwnedThroughPointers() const {
+  return
+  this->parabolicallyAllowedHeirs.byteSizeOwnedThroughPointers() +
+  this->modules.byteSizeOwnedThroughPointers() +
+  this->highestVectors.byteSizeOwnedThroughPointers() +
+  this->weightsModulesNONPrimalSimple.byteSizeOwnedThroughPointers() +
+  this->weightsModulesNONPrimalFundamental.byteSizeOwnedThroughPointers() +
+  this->weightsModulesPrimalSimple.byteSizeOwnedThroughPointers() +
+  this->highestWeightsNonPrimalFundamental.byteSizeOwnedThroughPointers() +
+  this->highestWeightsPrimalSimple.byteSizeOwnedThroughPointers() +
+  this->lowestWeightsPrimalSimple.byteSizeOwnedThroughPointers() +
+  this->moduleDecompositionHighestWeights.byteSizeOwnedThroughPointers() +
+  this->immediateContainerIndices.byteSizeOwnedThroughPointers() +
+  this->containerIndices.byteSizeOwnedThroughPointers() +
+  this->minimalContainerIndices.byteSizeOwnedThroughPointers() +
+  this->pairingTable.byteSizeOwnedThroughPointers() +
+  this->oppositeKModules.byteSizeOwnedThroughPointers() +
+  this->dynkinDiagram.byteSizeOwnedThroughPointers() +
+  this->centralizerDiagram.byteSizeOwnedThroughPointers() +
+  this->dynkinType.byteSizeOwnedThroughPointers() +
+  this->centralizerDynkinType.byteSizeOwnedThroughPointers() +
+  this->coneRelationsBuffer.byteSizeOwnedThroughPointers() +
+  this->coneRelationsNumberOfSameTypeComponentsTaken.
+  byteSizeOwnedThroughPointers() +
+  this->relationsDiagrams.byteSizeOwnedThroughPointers() +
+  this->outerSAautosExtendingToAmbientAutosGenerators.
+  byteSizeOwnedThroughPointers() +
+  this->outerSAautos.byteSizeOwnedThroughPointers() +
+  this->generatorsK.byteSizeOwnedThroughPointers() +
+  this->simpleRootsReductiveSubalgebra.byteSizeOwnedThroughPointers() +
+  this->simpleBasisKScaledToActByTwo.byteSizeOwnedThroughPointers() +
+  this->simpleBasisKInOrderOfGeneration.byteSizeOwnedThroughPointers() +
+  this->positiveRootsReductiveSubalgebra.byteSizeOwnedThroughPointers() +
+  this->allRootsSubalgebra.byteSizeOwnedThroughPointers() +
+  this->nilradicalKModules.byteSizeOwnedThroughPointers() +
+  this->centralizerKmodules.byteSizeOwnedThroughPointers() +
+  this->testedRootsAlpha.byteSizeOwnedThroughPointers() +
+  this->centralizerRoots.byteSizeOwnedThroughPointers() +
+  this->simpleBasisCentralizerRoots.byteSizeOwnedThroughPointers() +
+  this->simpleBasisKEpsilonCoordinates.byteSizeOwnedThroughPointers() +
+  this->simpleBasisgEpsilonCoordinates.byteSizeOwnedThroughPointers() +
+  this->kModulesKEpsilonCoordinates.byteSizeOwnedThroughPointers() +
+  this->kModulesGEpsilonCoordinates.byteSizeOwnedThroughPointers() +
+  this->positiveRootsKConnectedComponents.byteSizeOwnedThroughPointers() +
+  this->kEnumerations.byteSizeOwnedThroughPointers() +
+  this->kComponentRanks.byteSizeOwnedThroughPointers() +
+  this->bufferForModuleGeneration.byteSizeOwnedThroughPointers() +
+  this->scalarProductMatrixPermuted.byteSizeOwnedThroughPointers() +
+  this->scalarProductMatrixOrdered.byteSizeOwnedThroughPointers() +
+  this->scalarProductInvertedMatrixOrdered.byteSizeOwnedThroughPointers() +
+  this->potentialExtensionCartanSymmetrics.byteSizeOwnedThroughPointers() +
+  this->potentialExtensionRootPermutations.byteSizeOwnedThroughPointers() +
+  this->potentialExtensionDynkinTypes.byteSizeOwnedThroughPointers() +
+  this->moduleDecompositionAmbientAlgebraDimensionsOnly.
+  byteSizeOwnedThroughPointers();
+}
+
+int64_t RootSubalgebras::byteSizeOwnedThroughPointers() const {
+  return
+  this->subalgebras.byteSizeOwnedThroughPointers() +
+  this->badRelations.byteSizeOwnedThroughPointers() +
+  this->goodRelations.byteSizeOwnedThroughPointers() +
+  this->minimalRelations.byteSizeOwnedThroughPointers() +
+  this->actionsNormalizerCentralizerNilradical.byteSizeOwnedThroughPointers() +
+  this->centralizerOuterIsomorphisms.byteSizeOwnedThroughPointers() +
+  this->centralizerIsomorphisms.byteSizeOwnedThroughPointers() +
+  this->impiedSelectionsNilradical.byteSizeOwnedThroughPointers() +
+  this->storedNilradicals.byteSizeOwnedThroughPointers() +
+  this->validScales.byteSizeOwnedThroughPointers() +
+  this->weylGroupAutomorphisms.byteSizeOwnedThroughPointers() +
+  this->totalNilradicalsBySA.byteSizeOwnedThroughPointers() +
+  this->countersNilradicalsGeneration.byteSizeOwnedThroughPointers() +
+  this->numberOfConeConditionHoldsBySemisimplePart.byteSizeOwnedThroughPointers
+  () +
+  this->subalgebrasOrderParabolicPseudoParabolicNeither.
+  byteSizeOwnedThroughPointers() +
+  RamUsageComputation::byteSizeOwnedThroughPointers(
+    this->ReportStringNonNilradicalParabolic
+  );
+}
+
 void RootSubalgebra::getCoxeterElement(Matrix<Rational>& output) {
   int dimension = this->getAmbientWeyl().getDimension();
   output.makeIdentityMatrix(dimension);

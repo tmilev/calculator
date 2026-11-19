@@ -137,4 +137,40 @@ function arguments, etc.
 ## Pointers
 Use nullptr for null pointers, else a number of IDEs complain.
 
+## Control flow and function structure
 
+### Prefer early exits for corner cases
+Prefer using early exits (guard clauses) for corner cases, preconditions, errors, or trivial edge cases (e.g., null pointers, empty collections, zero sizes) rather than wrapping the entire function body in nested `if` statements. Early exits keep the main flow clean and unindented.
+
+Try to keep the primary execution logic of the function in the natural flow down to the end.
+When faced with equally important/valid alternative branches (e.g., two distinct evaluation strategies, or an `if ... else ...` representing symmetric cases), you may keep `if` / `else` blocks.
+
+Older code in the repository may not have used early exits consistently for corner cases, but all new code should prefer them.
+
+Preferred (early exit for the null/empty corner case):
+```cpp
+int64_t Matrix::byteSizeOwnedThroughPointers() const {
+  if (this->elements == nullptr) {
+    return 0;
+  }
+  int64_t result = this->actualNumberOfRows * sizeof(Coefficient*);
+  for (int i = 0; i < this->actualNumberOfRows; i ++) {
+    for (int j = 0; j < this->actualNumberOfColumns; j ++) {
+      result += RamUsageComputation::byteSize(this->elements[i][j]);
+    }
+  }
+  return result;
+}
+```
+
+Avoid (wrapping primary logic in a check for the corner case):
+```cpp
+int64_t Matrix::byteSizeOwnedThroughPointers() const {
+  int64_t result = 0;
+  if (this->elements != nullptr) {
+    result += this->actualNumberOfRows * sizeof(Coefficient*);
+    // ... entire body indented inside if block ...
+  }
+  return result;
+}
+```

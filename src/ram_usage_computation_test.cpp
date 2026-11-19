@@ -53,8 +53,9 @@ bool RamUsageComputationTest::algebraicNumber() {
   STACK_TRACE("RamUsageComputationTest::algebraicNumber");
   AlgebraicNumber algZero = AlgebraicNumber::zeroStatic();
   if (
-    RamUsageComputation::byteSize(algZero) <
-    static_cast<int64_t>(sizeof(AlgebraicNumber))
+    RamUsageComputation::byteSize(algZero) < static_cast<int64_t>(
+      sizeof(AlgebraicNumber)
+    )
   ) {
     global.fatal
     << "AlgebraicNumber RAM size smaller than sizeof."
@@ -69,8 +70,9 @@ bool RamUsageComputationTest::elementZmodP() {
   zmodp.modulus = 101;
   zmodp.value = 42;
   if (
-    RamUsageComputation::byteSize(zmodp) <
-    static_cast<int64_t>(sizeof(ElementZmodP))
+    RamUsageComputation::byteSize(zmodp) < static_cast<int64_t>(
+      sizeof(ElementZmodP)
+    )
   ) {
     global.fatal
     << "ElementZmodP RAM size smaller than sizeof."
@@ -86,8 +88,9 @@ bool RamUsageComputationTest::polynomial() {
   monomialX.makeEi(0);
   polynomial.addMonomial(monomialX, Rational(1, 2));
   if (
-    RamUsageComputation::byteSize(polynomial) <=
-    static_cast<int64_t>(sizeof(polynomial))
+    RamUsageComputation::byteSize(polynomial) <= static_cast<int64_t>(
+      sizeof(polynomial)
+    )
   ) {
     global.fatal
     << "Polynomial with monomial must own memory through pointers."
@@ -106,5 +109,4 @@ bool RamUsageComputationTest::all() {
   RamUsageComputationTest::polynomial();
   return true;
 }
-
 } // namespace Testing.

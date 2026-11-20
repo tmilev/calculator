@@ -769,6 +769,7 @@ PolynomialSystem<Coefficient>::PolynomialSystem() {
   this->flagNeedAlgebraicClosure = false;
   this->flagUseSmallImpliedSubstitutionsOnly = false;
   this->recursionSystemRoot = nullptr;
+  this->ramMemoryReport=nullptr;
 }
 
 template <class Coefficient>

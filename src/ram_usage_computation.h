@@ -25,6 +25,14 @@ inline int64_t byteSizeOwnedThroughPointers(const std::string& object) {
 }
 
 template < >
+inline int64_t byteSizeOwnedThroughPointers(const std::stringstream& object) {
+  // TODO(tmilev): The capacity of a stream should be object.view().size()
+  // but that does not compile as of Nov 2026 in a standard C++ setup.
+  (void) object;
+  return 0;
+}
+
+template < >
 inline int64_t byteSize(const std::string& object) {
   return sizeof(object) + object.capacity();
 }

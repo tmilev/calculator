@@ -287,6 +287,10 @@ GlobalVariables::GlobalVariables() {
   this->timePointer = GlobalVariables::timeInternal;
 }
 
+int64_t ProgressReport::byteSizeOwnedThroughPointers() const {
+  return RamUsageComputation::byteSizeOwnedThroughPointers(this->name);
+}
+
 bool ProgressReport::tickAndWantReport() {
   if (!this->flagInitialized) {
     return false;

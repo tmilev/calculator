@@ -1687,7 +1687,8 @@ bool CalculatorConversions::loadSemisimpleSubalgebras(
     << subalgebras.comments
     << "<br>The progress report for the "
     << "entire computation follows.<br>"
-    << subalgebras.toStringProgressReport();
+    << subalgebras.toStringStateCounters()
+    << subalgebras.toStringProgressReportWithoutCounters();
     return output.assignValue(calculator, out.str());
   }
   subalgebras.millisecondsComputationEnd = global.getElapsedMilliseconds();

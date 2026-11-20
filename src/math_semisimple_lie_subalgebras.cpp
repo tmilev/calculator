@@ -1280,7 +1280,8 @@ std::string SemisimpleSubalgebras::toStringPart3(
     out
     << "<hr>Calculator input for loading "
     << "subalgebras directly without recomputation. "
-    << this->toStringProgressReport(format);
+    << this->toStringStateCounters()
+    << this->toStringProgressReportWithoutCounters(format);
     return out.str();
   }
   std::string sl2SubalgebraReports =
@@ -1317,7 +1318,8 @@ std::string SemisimpleSubalgebras::toStringPart3(
   << "<!DOCTYPE html>"
   << "<html>"
   << "<body>"
-  << this->toStringProgressReport(format)
+  << this->toStringStateCounters()
+  << this->toStringProgressReportWithoutCounters(format)
   << "</body></html>";
   FileOperations::writeFileVirtual(
     sl2SubalgebraReports, fileSl2Content.str(), nullptr
@@ -1548,16 +1550,17 @@ bool SemisimpleSubalgebras::isSolved(const CandidateSubalgebraStatus& status) {
 
 bool SemisimpleSubalgebras::findSemisimpleSubalgebrasContinue() {
   STACK_TRACE("SemisimpleSubalgebras::findSemisimpleSubalgebrasContinue");
-  ProgressReport reportHeader(1, "Finding semisimple subalgebras. ");
   std::stringstream reportHeaderStream;
+  ProgressReport headerReport;
   this->checkAll();
-  reportHeaderStream
+  headerReport.reportStream()
   << "State at beginning of computation: "
-  << this->toStringProgressReport();
-  reportHeader.report(reportHeaderStream.str());
+  << this->toStringProgressReportWithoutCounters();
+  this->reportRAMMemoryConsumption();
   this->logComments("<hr><b> Resuming computation.</b>");
   while (this->incrementIfNeededReturnFalseIfPastLast()) {
-    reportHeader.report(this->toStringProgressReport());
+    headerReport.report(this->toStringProgressReportWithoutCounters());
+    this->reportRAMMemoryConsumption();
     CandidateSemisimpleSubalgebra candidate;
     PossibleExtensionsOfSemisimpleLieSubalgebra& beingExtended =
     this->currentSubalgebraChain.lastObject();
@@ -1649,6 +1652,7 @@ void SemisimpleSubalgebras::findSemisimpleSubalgebrasInitialize() {
     }
     logFile.close();
   }
+  this->reportRAMMemoryConsumption();
   this->computeSl2sInitOrbitsForComputationOnDemand(false);
   this->currentSubalgebraChain.setExpectedSize(this->owner->getRank() + 2);
   this->currentSubalgebraChain.clear();
@@ -3434,7 +3438,9 @@ void SemisimpleSubalgebras::writeProgressFile() {
   std::string progressFileName =
   "output/" +
   this->owner->fileNames.virtualFilenameProgressSemisimpleSubalgebras();
-  std::string content = this->toStringProgressReport();
+  std::string content =
+  this->toStringStateCounters() +
+  this->toStringProgressReportWithoutCounters();
   FileOperations::writeFileVirtual(progressFileName, content, nullptr);
 }
 
@@ -3658,20 +3664,31 @@ int64_t SemisimpleSubalgebras::byteSizeOwnedThroughPointers() const {
     this->virtualNameMainFile1
   );
   result += this->wConjecture.byteSizeOwnedThroughPointers();
+  result += this->progressReportHeader.byteSizeOwnedThroughPointers();
+  result +=
+  this->progressReportRAMConsumptionPolynomialSystem.
+  byteSizeOwnedThroughPointers();
   return result;
 }
 
 std::string SemisimpleSubalgebras::toStringRAMUse() const {
   std::stringstream out;
-  out << RamUsageComputation::byteSize(*this);
+  out
+  << "Approximate RAM use: "
+  << RamUsageComputation::byteSize(*this)
+  << ". ";
   return out.str();
 }
 
-std::string SemisimpleSubalgebras::toStringState(FormatExpressions* format) {
-  STACK_TRACE("SemisimpleSubalgebras::toStringState");
+void SemisimpleSubalgebras::reportRAMMemoryConsumption() {
+  this->progressReportHeader.report(this->toStringStateCounters());
+}
+
+std::string SemisimpleSubalgebras::toStringStateCounters() const {
   std::stringstream out;
   out
-  << "Subalgebras found so far: "
+  << this->toStringRAMUse()
+  << "<br>Subalgebras found so far: "
   << this->subalgebras.values.size
   << "<br>Searching for nice centralizers: "
   << this->flagAttemptToAdjustCentralizers
@@ -3679,11 +3696,18 @@ std::string SemisimpleSubalgebras::toStringState(FormatExpressions* format) {
   << this->flagRealForms
   << "<br>Has possible subalgebras that we couldn't solve for: "
   << this->flagHasPossibleSubalgebrasWeCouldntSolveFor
-  << "Approximate RAM use: "
-  << this->toStringRAMUse()
   << "<br>Attempting to solve Serre relations: "
   << this->flagAttemptToSolveSystems
-  << "<br>Orbit sizes: ";
+  << ". ";
+  return out.str();
+}
+
+std::string SemisimpleSubalgebras::toStringProgressReportWithoutCounters(
+  FormatExpressions* format
+) {
+  STACK_TRACE("SemisimpleSubalgebras::toStringProgressReportWithoutCounters");
+  std::stringstream out;
+  out << "<br>Orbit sizes: ";
   for (int i = 0; i < this->orbits.size; i ++) {
     out
     << "A^"
@@ -3693,15 +3717,6 @@ std::string SemisimpleSubalgebras::toStringState(FormatExpressions* format) {
   }
   out << this->toStringCurrentChain(format);
   out << "<hr>";
-  return out.str();
-}
-
-std::string SemisimpleSubalgebras::toStringProgressReport(
-  FormatExpressions* format
-) {
-  STACK_TRACE("SemisimpleSubalgebras::toStringProgressReport");
-  std::stringstream out;
-  out << this->toStringState(format);
   if (this->toStringExpressionString != nullptr) {
     out
     << "\n<hr>\n"
@@ -7726,6 +7741,10 @@ attemptToSolveSystemFinal() {
   << this->toStringSystemPart2()
   << hintString;
   report.report();
+  this->configuredSystemToSolve.recursionSystemRoot =
+  &this->configuredSystemToSolve;
+  this->configuredSystemToSolve.ramMemoryReport =
+  &this->owner->progressReportRAMConsumptionPolynomialSystem;
   this->configuredSystemToSolve.solveSerreLikeSystem(this->transformedSystem);
   if (this->configuredSystemToSolve.flagSystemSolvedOverBaseField) {
     this->status = CandidateSubalgebraStatus::realized;

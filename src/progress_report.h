@@ -49,6 +49,7 @@ public:
   void report();
   std::stringstream& reportStream();
   bool tickAndWantReport();
+  int64_t byteSizeOwnedThroughPointers() const;
   ProgressReport(
     int inputTicksPerReport = 1, const std::string& inputName = ""
   ) {

@@ -1268,6 +1268,15 @@ public:
   Selection solutionsFound;
   List<PolynomialSubstitution<Coefficient> > impliedSubstitutions;
   ArbitrarySubstitutionsProvider<Coefficient> substitutionsProvider;
+  // Optional progress report for the ram memory consumption.
+  ProgressReport* ramMemoryReport;
+  // When making recursive computations, this is the root of the recursion
+  // call.
+  PolynomialSystem<Coefficient>* recursionSystemRoot;
+  // Reports the memory usage of a recursive computation.
+  void reportRAMUsage();
+  // Reports the memory usage of a recursive computation at the root level.
+  void reportRAMUsageRootLevel();
   PolynomialSystem();
   int64_t byteSizeOwnedThroughPointers() const {
     return
@@ -1281,6 +1290,7 @@ public:
     this->impliedSubstitutions.byteSizeOwnedThroughPointers() +
     this->substitutionsProvider.byteSizeOwnedThroughPointers();
   }
+  // Solves a polynomial system.
   void solveSerreLikeSystem(List<Polynomial<Coefficient> >& inputSystem);
   bool isImpliedLinearSubstitution(
     const Polynomial<Coefficient>& inputPolynomial,

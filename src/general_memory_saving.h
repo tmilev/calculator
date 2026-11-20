@@ -3,6 +3,7 @@
 
 #include "general_multitasking.h"
 #include "globals.h"
+#include "ram_usage_computation.h"
 
 // This is a wrapper-allocate-on-first-use around a regular object.
 template <class Object>

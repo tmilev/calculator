@@ -768,6 +768,7 @@ PolynomialSystem<Coefficient>::PolynomialSystem() {
   this->flagUsingAlgebraicClosure = false;
   this->flagNeedAlgebraicClosure = false;
   this->flagUseSmallImpliedSubstitutionsOnly = false;
+  this->recursionSystemRoot = nullptr;
 }
 
 template <class Coefficient>
@@ -1274,6 +1275,7 @@ void PolynomialSystem<Coefficient>::polynomialSystemSolutionSimplificationPhase
     << this->groebner.maximumMonomialOperations
     << " maximum monomial operations.";
     report1.report(reportStream.str());
+    this->reportRAMUsage();
   }
   this->impliedSubstitutions.setSize(0);
   this->impliedSubstitutions.reserve(inputOutputSystem.size);
@@ -1281,7 +1283,9 @@ void PolynomialSystem<Coefficient>::polynomialSystemSolutionSimplificationPhase
     this->oneSimplificationStepReturnTrueIfMoreSimplificationNeeded(
       inputOutputSystem, report2, report3
     )
-  ) {}
+  ) {
+    this->reportRAMUsage();
+  }
 }
 
 template <class Coefficient>
@@ -1574,6 +1578,7 @@ void PolynomialSystem<Coefficient>::setUpRecursiveComputation(
   toBeModified.substitutionsProvider = this->substitutionsProvider;
   toBeModified.sampleCoefficient = this->sampleCoefficient;
   toBeModified.flagNeedAlgebraicClosure = false;
+  toBeModified.recursionSystemRoot = this->recursionSystemRoot;
 }
 
 template <class Coefficient>
@@ -1792,13 +1797,16 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystemRecursively(
     << this->recursionCounterSerreLikeSystem
     << ". ";
     report1.report(out.str());
+    this->reportRAMUsage();
   }
   if (
     !this->gaussianEliminationReturnFalseIfSystemIsContradictory(inputSystem)
   ) {
+    this->reportRAMUsage();
     return;
   }
   this->gaussianEliminatedSystem = inputSystem;
+  this->reportRAMUsage();
   this->polynomialSystemSolutionSimplificationPhase(inputSystem);
   if (
     this->flagSystemProvenToHaveNoSolution ||
@@ -1831,6 +1839,7 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystemRecursively(
     << "<br>Gaussian-eliminated system summary: "
     << this->toStringPolynomialSystemSummary(this->gaussianEliminatedSystem);
     report2.report(out.str());
+    this->reportRAMUsage();
   }
   List<Polynomial<Coefficient> > systemBeforeHeuristics = inputSystem;
   if (this->flagUseMonomialBranchingOptimization) {
@@ -1844,9 +1853,11 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystemRecursively(
     }
   }
   this->substitutionsProvider.sampleCoefficient = this->sampleCoefficient;
+  this->reportRAMUsage();
   this->substitutionsProvider.computeArbitrarySubstitutions(
     this->recursionCounterSerreLikeSystem
   );
+  this->reportRAMUsage();
   List<Coefficient>& arbitrarySubstitutions =
   this->substitutionsProvider.arbitrarySubstitutions;
   std::stringstream reportStreamHeuristics;
@@ -1968,6 +1979,31 @@ std::string PolynomialSystem<Coefficient>::toStringCalculatorInputFromSystem(
 }
 
 template <class Coefficient>
+void PolynomialSystem<Coefficient>::reportRAMUsage() {
+  if (this->recursionSystemRoot == nullptr) {
+    return;
+  }
+  this->recursionSystemRoot->reportRAMUsageRootLevel();
+}
+
+template <class Coefficient>
+void PolynomialSystem<Coefficient>::reportRAMUsageRootLevel() {
+  if (!this->groebner.flagDoProgressReport) {
+    return;
+  }
+  if (this->ramMemoryReport == nullptr) {
+    return;
+  }
+  if (this->ramMemoryReport->tickAndWantReport()) {
+    this->ramMemoryReport->reportStream()
+    << "Polynomial solver approximate heap RAM allocation: <b>"
+    << RamUsageComputation::byteSize(*this)
+    << "</b>.";
+    this->ramMemoryReport->report();
+  }
+}
+
+template <class Coefficient>
 void PolynomialSystem<Coefficient>::solveSerreLikeSystem(
   List<Polynomial<Coefficient> >& inputSystem
 ) {
@@ -1995,6 +2031,7 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystem(
   ProgressReport report;
   std::stringstream reportStream;
   if (this->groebner.flagDoProgressReport) {
+    this->reportRAMUsageRootLevel();
     reportStream
     << "Solving system:<br>"
     << this->toStringCalculatorInputFromSystem(inputSystem);
@@ -2024,6 +2061,7 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystem(
       << "<br><b>Attempting to solve allowing algebraic extensions.</b> ";
       report.report(reportStream.str());
     }
+    this->reportRAMUsage();
     this->flagUsingAlgebraicClosure = true;
     this->solveSerreLikeSystemRecursively(workingSystem);
   }

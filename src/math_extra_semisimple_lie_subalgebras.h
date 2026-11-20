@@ -807,6 +807,11 @@ public:
   };
 
   WConjecture wConjecture;
+  // The header progress report.
+  ProgressReport progressReportHeader;
+  // A progress report where we can report RAM memory consumption
+  // of the polynomial solvers.
+  ProgressReport progressReportRAMConsumptionPolynomialSystem;
   // Possible values:
   // 1. nulltpr.
   // 2. CalculatorConversions::stringFromSemisimpleSubalgebras.
@@ -919,10 +924,12 @@ public:
   void computeStatistics();
   std::string toStringCandidateStatistics(bool showInternals);
   std::string toStringShort() const;
-  std::string toStringState(FormatExpressions* format = nullptr);
+  std::string toStringStateCounters() const;
   std::string toStringRAMUse() const;
   std::string toStringCurrentChain(FormatExpressions* format = nullptr);
-  std::string toStringProgressReport(FormatExpressions* format = nullptr);
+  std::string toStringProgressReportWithoutCounters(
+    FormatExpressions* format = nullptr
+  );
   std::string toHTML();
   std::string toStringHeader(FormatExpressions* format);
   std::string toString(FormatExpressions* format, bool writeToHardDisk);
@@ -966,6 +973,7 @@ public:
   void hookUpCentralizers(bool allowNonPolynomialSystemFailure);
   void computeSl2sInitOrbitsForComputationOnDemand(bool computeRealSlTwos);
   static bool isSolved(const CandidateSubalgebraStatus& status);
+  void reportRAMMemoryConsumption();
   void findSemisimpleSubalgebrasInitialize();
   bool findSemisimpleSubalgebrasContinue();
   bool findSemisimpleSubalgebrasFromScratch(

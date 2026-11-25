@@ -27,6 +27,7 @@ public:
   );
   void configurePolynomialSystem();
   void configurePolynomialSystemE8();
+  void configurePolynomialSystemC8();
   // Makes a polynomial of the form x_{display_index}.
   Polynomial<AlgebraicNumber> x(int displayIndex) {
     Polynomial<AlgebraicNumber> result;
@@ -88,6 +89,10 @@ void CandidateSemisimpleSubalgebraArbitraryConstants::configurePolynomialSystem
     this->configurePolynomialSystemE8();
     return;
   }
+  if (ambientType == C(1, 8)) {
+    this->configurePolynomialSystemC8();
+    return;
+  }
   this->output.configuredSystemToSolve.substitutionsProvider.
   oneIsFirstWhenRecursionDepthIsMultipleOf =
   3;
@@ -112,6 +117,28 @@ void CandidateSemisimpleSubalgebraArbitraryConstants::configurePolynomialSystem
   maximumMonomialOperations;
   this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
   maximumPolynomialDivisions;
+}
+
+void CandidateSemisimpleSubalgebraArbitraryConstants::
+configurePolynomialSystemC8() {
+  STACK_TRACE(
+    "CandidateSemisimpleSubalgebraArbitraryConstants::"
+    "configurePolynomialSystemC8"
+  );
+  this->output.configuredSystemToSolve.algebraicClosure =
+  this->output.owner->ownerField;
+  int& maximumPolynomialDivisions =
+  this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions;
+  int& maximumMonomialOperations =
+  this->output.configuredSystemToSolve.groebner.maximumMonomialOperations;
+  maximumMonomialOperations = 10000;
+  maximumPolynomialDivisions = 1000;
+  DynkinType& embeddedType = this->output.weylNonEmbedded->dynkinType;
+  if (embeddedType == A(16, 1) + A(16, 1)) {
+    // System known to be contradictory but takes extra computational time.
+    maximumPolynomialDivisions = 10000;
+    maximumMonomialOperations = 50000;
+  }
 }
 
 void CandidateSemisimpleSubalgebraArbitraryConstants::
@@ -395,6 +422,26 @@ loadBuiltInGeneratorHintsC8() {
     this->output.unknownNegativeGenerators[0] =
     g(- 1) + g(- 24) + g(- 34) + g(- 37) + g(- 38) + g(- 44);
     this->output.unknownNegativeGenerators[1] = - g(- 11) + g(- 20);
+    return true;
+  }
+  // type 2A_1^16
+  if (
+    this->output.hasHsScaledByTwo(
+      {{4, 8, 12, 16, 16, 16, 16, 8}, {2, 4, 2, 0, 6, 8, 10, 6}}
+    )
+  ) {
+    this->output.notesOnHardCoding =
+    "Computation was very slow "
+    "with default computational limits, "
+    "quickly handled by solver once these were relaxed.";
+    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
+    10000;
+    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
+    100000;
+    this->output.unknownNegativeGenerators[0] =
+    g(- 24) + g(- 35) *(- 9) + g(- 40) * 3 + g(- 42) + g(- 43);
+    this->output.unknownNegativeGenerators[1] =
+    g(- 8) + g(- 9) + g(- 10) + g(- 15) * "1/3" + g(- 20) + g(- 34);
     return true;
   }
   return false;

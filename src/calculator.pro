@@ -30,6 +30,7 @@ HEADERS += \
     crypto_calculator.h \
     database.h \
   expression_printout.h \
+  general_callable.h \
     general_database_system_independent.h \
     general_file_operations_encodings.h \
     general_list_references.h \

@@ -1154,8 +1154,7 @@ bool CalculatorConversions::algebraicNumber(
 bool CalculatorConversions::loadKeysFromStatementList(
   Calculator& calculator,
   const Expression& input,
-  MapList<std::string, Expression, HashFunctions::hashFunction<std::string> >&
-  outputKeys,
+  MapList<std::string, Expression>& outputKeys,
   bool allowFailure,
   List<Expression>* outputNotAKeyValuePair,
   std::stringstream* commentsOnFailure

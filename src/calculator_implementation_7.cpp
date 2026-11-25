@@ -1208,7 +1208,7 @@ bool CalculatorFunctions::solvePolynomialSystem(
   }
   return
   CalculatorFunctions::solvePolynomialSystem(
-    calculator, polynomialsRational, context, output, false, nullptr
+    calculator, polynomialsRational, context, output, false
   );
 }
 
@@ -1292,15 +1292,12 @@ bool CalculatorFunctions::solvePolynomialSystem(
   ExpressionContext& context,
   Expression& output,
   bool startWithAlgebraicClosure,
-  List<int>* upperLimits
+  int maximumPolynomialDivisions,
+  int maximumMonomialOperations
 ) {
   STACK_TRACE("CalculatorFunctions::solvePolynomialSystem");
   PolynomialSystem<AlgebraicNumber> system;
   context.getFormat(system.groebner.format);
-  List<int> defaultUpperLimits = List<int>({201, 1000});
-  if (upperLimits == nullptr) {
-    upperLimits = &defaultUpperLimits;
-  }
   ProgressReport report;
   report.reportStream()
   << "<br>The context variables:<br>"
@@ -1308,14 +1305,10 @@ bool CalculatorFunctions::solvePolynomialSystem(
   report.report();
   Vector<Polynomial<AlgebraicNumber> > polynomials;
   polynomials = input;
-  system.groebner.maximumPolynomialDivisions = (*upperLimits)[0];
-  system.groebner.maximumMonomialOperations = (*upperLimits)[1];
-  // List<MonomialPolynomial>::Comparator order(
-  //  MonomialPolynomial::greaterThan_leftLargerWins
-  // );
+  system.groebner.maximumPolynomialDivisions = maximumPolynomialDivisions;
+  system.groebner.maximumMonomialOperations = maximumMonomialOperations;
   system.groebner.polynomialOrder.monomialOrder =
   MonomialPolynomial::orderDefault();
-  // order;
   system.algebraicClosure = &calculator.objectContainer.algebraicClosure;
   system.flagTryDirectlySolutionOverAlgebraicClosure =
   startWithAlgebraicClosure;
@@ -1355,75 +1348,58 @@ bool CalculatorFunctions::solvePolynomialSystem(
   return output.assignValue(calculator, out.str());
 }
 
-bool CalculatorFunctions::extractPolynomialSystemInputs(
+bool CalculatorFunctions::extractPolynomialSystemInputsFromArguments(
   Calculator& calculator,
   const Expression& input,
-  Vector<Polynomial<Rational> >& outputSystem,
-  ExpressionContext& outputContext,
-  List<int>* outputUpperLimits
+  CalculatorConversions::PolynomialSystemInput& output
 ) {
   STACK_TRACE("CalculatorFunctions::extractPolynomialSystemInputs");
-  Expression inputTransformed = input;
+  MapList<std::string, Expression> namedParameters;
+  List<Expression> equations;
+  if (
+    CalculatorConversions::loadKeysFromStatementList(
+      calculator, input, namedParameters, true, &equations, nullptr
+    )
+  ) {
+    if (
+      namedParameters.contains(
+        Calculator::Functions::Names::Polynomials::maximumMonomialOperations
+      )
+    ) {
+      namedParameters.getValueNoFail(
+        Calculator::Functions::Names::Polynomials::maximumMonomialOperations
+      ).isSmallInteger(&output.maximumNumberOfMonomialOperations);
+    }
+    if (
+      namedParameters.contains(
+        Calculator::Functions::Names::Polynomials::maximumPolynomialOperations
+      )
+    ) {
+      namedParameters.getValueNoFail(
+        Calculator::Functions::Names::Polynomials::maximumPolynomialOperations
+      ).isSmallInteger(&output.maximumNumberOfPolynomialOperations);
+    }
+    if (
+      namedParameters.contains(
+        Calculator::Functions::Names::Polynomials::modulus
+      )
+    ) {
+      namedParameters.getValueNoFail(
+        Calculator::Functions::Names::Polynomials::modulus
+      ).isSmallInteger(&output.modulus);
+    }
+  }
+  Expression inputTransformed;
+  inputTransformed.makeSequence(calculator, &equations);
   CalculatorFunctions::equalityToArithmeticExpressionRecursively(
     calculator, inputTransformed, inputTransformed
   );
-  List<std::string> keyWords = List<std::string>({
-      "FindOneSolutionSerreLikePolynomialSystem",
-      "FindOneSolutionSerreLikePolynomialSystemAlgebraic",
-      "FindOneSolutionSerreLikePolynomialSystemUpperLimit",
-      "FindOneSolutionSerreLikePolynomialSystemAlgebraicUpperLimit",
-      "FindOneSolutionModPUpperLimit"
-    });
-  bool useArguments = false;
-  for (const std::string& keyWord : keyWords) {
-    if (
-      inputTransformed.startsWith(
-        calculator.getOperations().getIndexNoFail(keyWord)
-      )
-    ) {
-      useArguments = true;
-      break;
-    }
-  }
-  if (useArguments) {
-    if (
-      !calculator.getVectorFromFunctionArguments(
-        inputTransformed, outputSystem, &outputContext, 0
-      )
-    ) {
-      return calculator << "Failed to extract list of polynomials. ";
-    }
-  } else {
-    if (
-      !calculator.getVector(inputTransformed, outputSystem, &outputContext, 0)
-    ) {
-      return calculator << "Failed to extract list of polynomials. ";
-    }
-  }
-  if (outputUpperLimits == nullptr) {
-    // No upper limits desired.
-    return true;
-  }
-  // Upper limits are desired.
-  // Convert the first two polynomials to integers.
-  FormatExpressions format = outputContext.getFormat();
-  for (int i = 0; i < outputUpperLimits->size; i ++) {
-    Rational upperLimitRational;
-    if (!outputSystem[0].isConstant(&upperLimitRational)) {
-      return
-      calculator
-      << "Failed to extract a constant from "
-      << outputSystem[0].toString(&format)
-      << ". ";
-    }
-    if (!upperLimitRational.isIntegerFittingInInt(&(*outputUpperLimits)[i])) {
-      return
-      calculator
-      << "Failed to extract a small integer from "
-      << upperLimitRational.toString(&format)
-      << ". ";
-    }
-    outputSystem.popIndexShiftDown(0);
+  if (
+    !calculator.getVectorFromFunctionArguments(
+      inputTransformed, output.system, &output.context, 0
+    )
+  ) {
+    return calculator << "Failed to extract list of polynomials. ";
   }
   return true;
 }
@@ -1432,12 +1408,10 @@ bool CalculatorFunctions::findOneSolutionModPUpperLimit(
   Calculator& calculator, const Expression& input, Expression& output
 ) {
   STACK_TRACE("CalculatorFunctions::findOneSolutionModPUpperLimit");
-  Vector<Polynomial<Rational> > polynomialsRational;
-  List<int> smallIntegers = List<int>({201, 1000, 3});
-  ExpressionContext context(calculator);
+  CalculatorConversions::PolynomialSystemInput polynomialSystem;
   if (
-    !CalculatorFunctions::extractPolynomialSystemInputs(
-      calculator, input, polynomialsRational, context, &smallIntegers
+    !CalculatorFunctions::extractPolynomialSystemInputsFromArguments(
+      calculator, input, polynomialSystem
     )
   ) {
     return false;
@@ -1445,12 +1419,12 @@ bool CalculatorFunctions::findOneSolutionModPUpperLimit(
   return
   CalculatorFunctions::solvePolynomialSystemModP(
     calculator,
-    polynomialsRational,
-    context,
+    polynomialSystem.system,
+    polynomialSystem.context,
     output,
-    smallIntegers[0],
-    smallIntegers[1],
-    smallIntegers[2]
+    polynomialSystem.maximumNumberOfPolynomialOperations,
+    polynomialSystem.maximumNumberOfMonomialOperations,
+    polynomialSystem.modulus
   );
 }
 
@@ -1458,17 +1432,19 @@ bool CalculatorFunctions::solveSerreLikeSystem(
   Calculator& calculator,
   const Expression& input,
   Expression& output,
-  bool useUpperLimit,
+  int maximumPolynomialOperations,
+  int maximumMonomialOperations,
   bool startWithAlgebraicClosure
 ) {
   STACK_TRACE("CalculatorFunctions::solveSerreLikeSystem");
-  Vector<Polynomial<Rational> > polynomialsRational;
-  List<int> upperLimits = List<int>({201, 1000});
-  List<int>* upperLimitsPointer = useUpperLimit ? &upperLimits : nullptr;
-  ExpressionContext context(calculator);
+  CalculatorConversions::PolynomialSystemInput polynomialSystem;
+  polynomialSystem.maximumNumberOfPolynomialOperations =
+  maximumPolynomialOperations;
+  polynomialSystem.maximumNumberOfMonomialOperations =
+  maximumMonomialOperations;
   if (
-    !CalculatorFunctions::extractPolynomialSystemInputs(
-      calculator, input, polynomialsRational, context, upperLimitsPointer
+    !CalculatorFunctions::extractPolynomialSystemInputsFromArguments(
+      calculator, input, polynomialSystem
     )
   ) {
     return false;
@@ -1476,11 +1452,12 @@ bool CalculatorFunctions::solveSerreLikeSystem(
   return
   CalculatorFunctions::solvePolynomialSystem(
     calculator,
-    polynomialsRational,
-    context,
+    polynomialSystem.system,
+    polynomialSystem.context,
     output,
     startWithAlgebraicClosure,
-    &upperLimits
+    polynomialSystem.maximumNumberOfPolynomialOperations,
+    polynomialSystem.maximumNumberOfMonomialOperations
   );
 }
 

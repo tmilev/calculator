@@ -8,6 +8,7 @@
 #include "math_linear_combination.h"
 #include "math_subsets_selections.h"
 #include "math_vectors.h"
+#include"general_callable.h"
 
 class ProgressReport;
 
@@ -1091,6 +1092,8 @@ class GroebnerBasisComputation {
   // Counter used to select whether we are doing a random move.
   int randomMoveCounter;
   int totalRandomMoves;
+  int ticksPerRAMMemoryCheck;
+  int ticksSinceLastRAMMEmoryCheck;
 public:
   PolynomialOrder polynomialOrder;
   Polynomial<Coefficient> remainderDivision;
@@ -1109,6 +1112,9 @@ public:
   bool flagStoreQuotients;
   int maximumBasisCandidates;
   bool flagGeneratedAllSymmetricDifferenceCandidates;
+  // A function that computes memory use of the ambient objects
+  // or null if we don't have access to the ambient RAM use.
+  Callable<int64_t>* ramUseExternal;
   MemorySaving<PolynomialDivisionReport<Coefficient> > divisionReport;
   FormatExpressions format;
   int64_t byteSizeOwnedThroughPointers() const {
@@ -1126,7 +1132,7 @@ public:
   int nextPseudorandomIndex(int modulus);
   int nextNonReducedPolynomialIndex();
   void addBasisElementNoReduction(const Polynomial<Coefficient>& input);
-  bool limitsExceeded() const;
+  bool limitsExceeded();
   bool addAndReducePolynomials();
   bool addAndReduceOnePolynomial();
   bool maybePushPseudorandomCandidateToTop();
@@ -1141,7 +1147,8 @@ public:
   bool transformToReducedGroebnerBasis(
     List<Polynomial<Coefficient> >& inputOutput, bool rescaleLeadingMonomials
   );
-  void generateSymmetricDifferenceCandidates();
+  void rescaleLeadingMonomials();
+  bool generateSymmetricDifferenceCandidates();
   void computeSymmetricDifference(
     GroebnerBasisElement<Coefficient>& left,
     GroebnerBasisElement<Coefficient>& right,
@@ -1236,6 +1243,8 @@ public:
   int recursionCounterSerreLikeSystem;
   int numberOfVariablesToSolveForStart;
   int numberOfVariablesToSolveForAfterReduction;
+  static const int64_t maxRamUse = static_cast<int64_t>(2) * 1024 * 1024 *
+  1024;
   bool flagTryDirectlySolutionOverAlgebraicClosure;
   bool flagUseMonomialBranchingOptimization;
   bool flagSystemProvenToHaveNoSolution;
@@ -1273,10 +1282,21 @@ public:
   // When making recursive computations, this is the root of the recursion
   // call.
   PolynomialSystem<Coefficient>* recursionSystemRoot;
+  class RamMemoryComputer: Callable<int64_t> {
+  public:
+    PolynomialSystem<Coefficient>* owner;
+    int64_t call();
+    RamMemoryComputer() {
+      this->owner = nullptr;
+    }
+  };
+
+  RamMemoryComputer ramMemoryComputer;
   // Reports the memory usage of a recursive computation.
   void reportRAMUsage();
   // Reports the memory usage of a recursive computation at the root level.
   void reportRAMUsageRootLevel();
+  int64_t ramUseApproximately();
   PolynomialSystem();
   int64_t byteSizeOwnedThroughPointers() const {
     return
@@ -1322,6 +1342,9 @@ public:
   void processPossiblySolvedSubcase(
     PolynomialSystem<Coefficient>& potentiallySolvedCase
   );
+  bool maybeSolveWhenSystemHasSingleMonomials(
+    List<Polynomial<Coefficient> >& inputSystem
+  );
   void solveWhenSystemHasSingleMonomials(
     List<Polynomial<Coefficient> >& inputOutputSystem,
     const HashedList<MonomialPolynomial>& singleMonomials
@@ -1361,6 +1384,7 @@ public:
   bool getOneVariablePolynomialSolution(
     const Polynomial<Coefficient>& polynomial, Coefficient& outputSolution
   );
+  void setSerreLikeSolutions();
   void setSerreLikeSolutionIndex(int index, const Coefficient& inputConstant);
   void getSubstitutionFromPartialSolutionSerreLikeSystem(
     PolynomialSubstitution<Coefficient>& outputSubstitution

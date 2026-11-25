@@ -1301,21 +1301,29 @@ public:
     Calculator& calculator,
     const Expression& input,
     Expression& output,
-    bool useUpperLimit,
+    int maximumPolynomialOperations,
+    int maximumMonomialOperations,
     bool startWithAlgebraicClosure
   );
-  static bool extractPolynomialSystemInputs(
+  static bool extractPolynomialSystemInputsFromArguments(
     Calculator& calculator,
     const Expression& input,
-    Vector<Polynomial<Rational> >& outputSystem,
-    ExpressionContext& outputContext,
-    List<int>* outputUpperLimits
+    CalculatorConversions::PolynomialSystemInput& output
   );
   static void transformEqualityToExpressionInChildren(
     Calculator& calculator, const Expression& input, Expression& output
   );
   static bool solvePolynomialSystem(
     Calculator& calculator, const Expression& input, Expression& output
+  );
+  static bool solvePolynomialSystem(
+    Calculator& calculator,
+    const Vector<Polynomial<Rational> >& input,
+    ExpressionContext& context,
+    Expression& output,
+    bool startWithAlgebraicClosure,
+    int maximumPolynomialDivisions = 200,
+    int maximumMonomialOperations = 1000
   );
   static bool solve(
     Calculator& calculator, const Expression& input, Expression& output
@@ -1329,20 +1337,12 @@ public:
     int maximumMonomialOperations,
     int primeModulus
   );
-  static bool solvePolynomialSystem(
-    Calculator& calculator,
-    const Vector<Polynomial<Rational> >& input,
-    ExpressionContext& context,
-    Expression& output,
-    bool startWithAlgebraicClosure,
-    List<int>* upperLimits = nullptr
-  );
   static bool solveSerreLikeSystemNoUpperLimit(
     Calculator& calculator, const Expression& input, Expression& output
   ) {
     return
     CalculatorFunctions::solveSerreLikeSystem(
-      calculator, input, output, false, false
+      calculator, input, output, 200, 2000, false
     );
   }
   static bool findOneSolutionModPUpperLimit(
@@ -1353,7 +1353,7 @@ public:
   ) {
     return
     CalculatorFunctions::solveSerreLikeSystem(
-      calculator, input, output, true, false
+      calculator, input, output, 200, 2000, false
     );
   }
   static bool solveSerreLikeSystemAlgebraic(
@@ -1361,7 +1361,7 @@ public:
   ) {
     return
     CalculatorFunctions::solveSerreLikeSystem(
-      calculator, input, output, false, true
+      calculator, input, output, 200, 2000, true
     );
   }
   static bool solveSerreLikeSystemAlgebraicUpperLimit(
@@ -1369,7 +1369,7 @@ public:
   ) {
     return
     CalculatorFunctions::solveSerreLikeSystem(
-      calculator, input, output, true, true
+      calculator, input, output, 200, 2000, true
     );
   }
   static bool fetchWebPagePOST(

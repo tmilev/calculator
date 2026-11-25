@@ -2813,6 +2813,29 @@ bool StringRoutines::Differ::computeDifference(
   return true;
 }
 
+std::string StringRoutines::toStringWithCommas(int64_t input) {
+  std::string toBeSplit = StringRoutines::toStringElement(input);
+  if (toBeSplit.empty()) {
+    return toBeSplit;
+  }
+  std::stringstream reversed;
+  int counter = 0;
+  for (signed i = toBeSplit.size() - 1; i >= 0; i --) {
+    reversed << toBeSplit[i];
+    counter ++;
+    if (counter == 3 && i > 0) {
+      reversed << ",";
+      counter = 0;
+    }
+  }
+  std::stringstream out;
+  std::string reversedString = reversed.str();
+  for (signed i = reversedString.size() - 1; i >= 0; i --) {
+    out << reversedString[i];
+  }
+  return out.str();
+}
+
 bool StringRoutines::isASCIICharacterVisible(char input) {
   return input >= 32 && input <= 126;
 }

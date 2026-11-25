@@ -181,6 +181,8 @@ public:
     result << x;
     return result.str();
   }
+  // Prints a large integer, inserting comma separators every three digits.
+  static std::string toStringWithCommas(int64_t input);
 };
 
 #endif

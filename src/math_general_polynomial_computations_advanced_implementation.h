@@ -117,7 +117,7 @@ generateOneSymmetricDifferenceCandidate(
 }
 
 template <class Coefficient>
-void GroebnerBasisComputation<Coefficient>::
+bool GroebnerBasisComputation<Coefficient>::
 generateSymmetricDifferenceCandidates() {
   STACK_TRACE(
     "GroebnerBasisComputation::generateSymmetricDifferenceCandidates"
@@ -153,7 +153,20 @@ generateSymmetricDifferenceCandidates() {
       this->generateOneSymmetricDifferenceCandidate(
         this->basis[i], this->basis[j]
       );
+      if (this->limitsExceeded()) {
+        return false;
+      }
     }
+  }
+  return true;
+}
+
+template <class Coefficient>
+void GroebnerBasisComputation<Coefficient>::rescaleLeadingMonomials() {
+  for (int i = 0; i < this->basisCandidates.size; i ++) {
+    this->basisCandidates[i].scaleNormalizeLeadingMonomial(
+      &MonomialPolynomial::orderDefault()
+    );
   }
 }
 
@@ -165,11 +178,7 @@ bool GroebnerBasisComputation<Coefficient>::transformToReducedGroebnerBasis(
   this->initializeForGroebnerComputation();
   this->basisCandidates = inputOutput;
   if (rescaleLeadingMonomials) {
-    for (int i = 0; i < this->basisCandidates.size; i ++) {
-      this->basisCandidates[i].scaleNormalizeLeadingMonomial(
-        &MonomialPolynomial::orderDefault()
-      );
-    }
+    this->rescaleLeadingMonomials();
   }
   ProgressReport reportStart(1, "Groebner basis start");
   if (this->flagDoProgressReport) {
@@ -183,7 +192,9 @@ bool GroebnerBasisComputation<Coefficient>::transformToReducedGroebnerBasis(
     return this->wrapUpOnGroebnerBasisSuccess(inputOutput);
   }
   do {
-    this->generateSymmetricDifferenceCandidates();
+    if (!this->generateSymmetricDifferenceCandidates()) {
+      return this->wrapUpGroebnerOnExceedingComputationLimit(inputOutput);
+    }
     if (!this->addAndReducePolynomials()) {
       return this->wrapUpGroebnerOnExceedingComputationLimit(inputOutput);
     }
@@ -285,7 +296,7 @@ toStringPolynomialBasisStatusShort() {
 }
 
 template <class Coefficient>
-bool GroebnerBasisComputation<Coefficient>::limitsExceeded() const {
+bool GroebnerBasisComputation<Coefficient>::limitsExceeded() {
   if (
     this->maximumMonomialOperations > 0 &&
     this->maximumMonomialOperations < this->numberMonomialOperations
@@ -297,6 +308,16 @@ bool GroebnerBasisComputation<Coefficient>::limitsExceeded() const {
     this->maximumPolynomialDivisions < this->numberPolynomialDivisions
   ) {
     return true;
+  }
+  this->ticksSinceLastRAMMEmoryCheck ++;
+  if (this->ticksSinceLastRAMMEmoryCheck >= this->ticksPerRAMMemoryCheck) {
+    if (
+      this->ramUseExternal != nullptr &&
+      this->ramUseExternal->call() > PolynomialSystem<Coefficient>::maxRamUse
+    ) {
+      return true;
+    }
+    this->ticksSinceLastRAMMEmoryCheck = 0;
   }
   return false;
 }
@@ -769,7 +790,8 @@ PolynomialSystem<Coefficient>::PolynomialSystem() {
   this->flagNeedAlgebraicClosure = false;
   this->flagUseSmallImpliedSubstitutionsOnly = false;
   this->recursionSystemRoot = nullptr;
-  this->ramMemoryReport=nullptr;
+  this->ramMemoryReport = nullptr;
+  this->ramMemoryComputer.owner = this;
 }
 
 template <class Coefficient>
@@ -789,6 +811,9 @@ GroebnerBasisComputation<Coefficient>::GroebnerBasisComputation() {
   this->totalRandomMoves = 0;
   this->flagGeneratedAllSymmetricDifferenceCandidates = true;
   this->maximumBasisCandidates = 20000;
+  this->ramUseExternal = nullptr;
+  this->ticksSinceLastRAMMEmoryCheck = 0;
+  this->ticksPerRAMMemoryCheck = 500;
 }
 
 template <class Coefficient>
@@ -1778,6 +1803,25 @@ void PolynomialSystem<Coefficient>::solveWhenSystemHasSingleMonomials(
 }
 
 template <class Coefficient>
+bool PolynomialSystem<Coefficient>::maybeSolveWhenSystemHasSingleMonomials(
+  List<Polynomial<Coefficient> >& inputSystem
+) {
+  STACK_TRACE("PolynomialSystem::maybeSolveWhenSystemHasSingleMonomials");
+  if (!this->flagUseMonomialBranchingOptimization) {
+    return false;
+  }
+  HashedList<MonomialPolynomial> singleMonomialEquations;
+  this->extractSingleMonomialEquations(inputSystem, singleMonomialEquations);
+  if (singleMonomialEquations.size <= 0) {
+    return false;
+  }
+  this->solveWhenSystemHasSingleMonomials(
+    inputSystem, singleMonomialEquations
+  );
+  return true;
+}
+
+template <class Coefficient>
 void PolynomialSystem<Coefficient>::solveSerreLikeSystemRecursively(
   List<Polynomial<Coefficient> >& inputSystem
 ) {
@@ -1808,6 +1852,7 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystemRecursively(
   }
   this->gaussianEliminatedSystem = inputSystem;
   this->reportRAMUsage();
+  // The workhorse step that computes Groebner bases:
   this->polynomialSystemSolutionSimplificationPhase(inputSystem);
   if (
     this->flagSystemProvenToHaveNoSolution ||
@@ -1843,15 +1888,8 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystemRecursively(
     this->reportRAMUsage();
   }
   List<Polynomial<Coefficient> > systemBeforeHeuristics = inputSystem;
-  if (this->flagUseMonomialBranchingOptimization) {
-    HashedList<MonomialPolynomial> singleMonomialEquations;
-    this->extractSingleMonomialEquations(inputSystem, singleMonomialEquations);
-    if (singleMonomialEquations.size > 0) {
-      this->solveWhenSystemHasSingleMonomials(
-        inputSystem, singleMonomialEquations
-      );
-      return;
-    }
+  if (this->maybeSolveWhenSystemHasSingleMonomials(inputSystem)) {
+    return;
   }
   this->substitutionsProvider.sampleCoefficient = this->sampleCoefficient;
   this->reportRAMUsage();
@@ -1965,8 +2003,9 @@ std::string PolynomialSystem<Coefficient>::toStringCalculatorInputFromSystem(
   format = this->groebner.format;
   out
   << "{}("
+  << "maximumPolynomialOperations="
   << this->groebner.maximumPolynomialDivisions
-  << ", "
+  << ", maximumMonomialOperations="
   << this->groebner.maximumMonomialOperations
   << ", ";
   for (int j = 0; j < inputSystem.size; j ++) {
@@ -1980,11 +2019,30 @@ std::string PolynomialSystem<Coefficient>::toStringCalculatorInputFromSystem(
 }
 
 template <class Coefficient>
+int64_t PolynomialSystem<Coefficient>::ramUseApproximately() {
+  if (
+    this->recursionSystemRoot == nullptr || this->recursionSystemRoot == this
+  ) {
+    return RamUsageComputation::byteSize(*this);
+  }
+  return RamUsageComputation::byteSize(*this->recursionSystemRoot);
+}
+
+template <class Coefficient>
 void PolynomialSystem<Coefficient>::reportRAMUsage() {
   if (this->recursionSystemRoot == nullptr) {
     return;
   }
   this->recursionSystemRoot->reportRAMUsageRootLevel();
+}
+
+template <class Coefficient>
+int64_t PolynomialSystem<Coefficient>::RamMemoryComputer::call() {
+  if (this->owner == nullptr) {
+    return 0;
+  }
+  this->owner->reportRAMUsageRootLevel();
+  return this->owner->ramUseApproximately();
 }
 
 template <class Coefficient>
@@ -1998,9 +2056,24 @@ void PolynomialSystem<Coefficient>::reportRAMUsageRootLevel() {
   if (this->ramMemoryReport->tickAndWantReport()) {
     this->ramMemoryReport->reportStream()
     << "Polynomial solver approximate heap RAM allocation: <b>"
-    << RamUsageComputation::byteSize(*this)
+    << StringRoutines::toStringWithCommas(this->ramUseApproximately())
     << "</b>.";
     this->ramMemoryReport->report();
+  }
+}
+
+template <class Coefficient>
+void PolynomialSystem<Coefficient>::setSerreLikeSolutions() {
+  if (
+    this->solutionsFound.cardinalitySelection ==
+    this->solutionsFound.numberOfElements
+  ) {
+    return;
+  }
+  for (int i = 0; i < this->solutionsFound.numberOfElements; i ++) {
+    if (!this->solutionsFound.selected[i]) {
+      this->setSerreLikeSolutionIndex(i, this->sampleCoefficient.zero());
+    }
   }
 }
 
@@ -2016,6 +2089,7 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystem(
   this->groebner.numberPolynomialDivisions = 0;
   this->numberOfSerreSystemComputations = 0;
   this->groebner.format.flagSuppressModP = true;
+  this->recursionSystemRoot = this;
   int numberOfVariables = 0;
   List<Polynomial<Coefficient> > workingSystem = inputSystem;
   workingSystem.addListOnTop(this->hintEquations);
@@ -2075,16 +2149,7 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystem(
     }
     return;
   }
-  if (
-    this->solutionsFound.cardinalitySelection !=
-    this->solutionsFound.numberOfElements
-  ) {
-    for (int i = 0; i < this->solutionsFound.numberOfElements; i ++) {
-      if (!this->solutionsFound.selected[i]) {
-        this->setSerreLikeSolutionIndex(i, this->sampleCoefficient.zero());
-      }
-    }
-  }
+  this->setSerreLikeSolutions();
   PolynomialSubstitution<Coefficient> substitution;
   this->getSubstitutionFromPartialSolutionSerreLikeSystem(substitution);
   workingSystem = inputSystem;

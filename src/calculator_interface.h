@@ -2821,6 +2821,8 @@ public:
         static std::string modulus;
         static std::string upperLimit;
         static std::string order;
+        static std::string maximumMonomialOperations;
+        static std::string maximumPolynomialOperations;
       };
     };
 
@@ -4270,6 +4272,19 @@ private:
     ElementUniversalEnveloping<AlgebraicNumber>& outputElement
   );
 public:
+  struct PolynomialSystemInput {
+  public:
+    Vector<Polynomial<Rational> > system;
+    ExpressionContext context;
+    int maximumNumberOfMonomialOperations;
+    int maximumNumberOfPolynomialOperations;
+    int modulus;
+    PolynomialSystemInput():
+    maximumNumberOfMonomialOperations(0),
+    maximumNumberOfPolynomialOperations(0),
+    modulus(0) {}
+  };
+
   static bool chevalleyOrCartanGeneratorFromExpression(
     Calculator& calculator,
     const Expression& chevalleyGeneratorExpression,

@@ -1261,8 +1261,10 @@ bool CalculatorFunctions::solvePolynomialSystemModP(
   ElementZmodP::convertPolynomialsRationalToModular(
     input, polynomials, modulus
   );
-  system.groebner.maximumPolynomialDivisions = maximumPolynomialDivisions;
-  system.groebner.maximumMonomialOperations = maximumMonomialOperations;
+  system.groebner.computationLimits.maximumPolynomialDivisions =
+  maximumPolynomialDivisions;
+  system.groebner.computationLimits.maximumMonomialOperations =
+  maximumMonomialOperations;
   system.groebner.polynomialOrder.monomialOrder =
   MonomialPolynomial::orderDefault();
   system.algebraicClosure = nullptr;
@@ -1302,8 +1304,10 @@ bool CalculatorFunctions::solvePolynomialSystem(
   ProgressReport report;
   Vector<Polynomial<AlgebraicNumber> > polynomials;
   polynomials = input;
-  system.groebner.maximumPolynomialDivisions = maximumPolynomialDivisions;
-  system.groebner.maximumMonomialOperations = maximumMonomialOperations;
+  system.groebner.computationLimits.maximumPolynomialDivisions =
+  maximumPolynomialDivisions;
+  system.groebner.computationLimits.maximumMonomialOperations =
+  maximumMonomialOperations;
   system.groebner.polynomialOrder.monomialOrder =
   MonomialPolynomial::orderDefault();
   std::stringstream reportStream;

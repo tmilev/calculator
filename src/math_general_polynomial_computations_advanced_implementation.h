@@ -113,7 +113,7 @@ generateOneSymmetricDifferenceCandidate(
   Polynomial<Coefficient> symmetricDifference;
   this->computeSymmetricDifference(left, right, symmetricDifference);
   this->basisCandidates.addOnTop(symmetricDifference);
-  this->numberPolynomialDivisions ++;
+  this->computationLimits.numberPolynomialDivisions ++;
 }
 
 template <class Coefficient>
@@ -235,15 +235,20 @@ std::string GroebnerBasisComputation<Coefficient>::toStringLimits() const {
   << this->basis.size
   << " elements. "
   << "<br>Number of polynomial divisions: "
-  << this->numberPolynomialDivisions
+  << this->computationLimits.numberPolynomialDivisions
   << " with a limit of: "
-  << this->maximumPolynomialDivisions
+  << this->computationLimits.maximumPolynomialDivisions
   << " computations. ";
   out
   << "<br>Number of monomial operations: "
-  << this->numberMonomialOperations
+  << this->computationLimits.numberMonomialOperations
   << ", limit: "
-  << this->maximumMonomialOperations
+  << this->computationLimits.maximumMonomialOperations
+  << ". "
+  << "<br>Ram used by largest remainder: "
+  << this->computationLimits.currentRAMRemainderMaximum
+  << ", limit: "
+  << this->computationLimits.maximumRAMPerRemainder
   << ". "
   << "<br>Basis size: "
   << this->basisCandidates.size;
@@ -298,14 +303,23 @@ toStringPolynomialBasisStatusShort() {
 template <class Coefficient>
 bool GroebnerBasisComputation<Coefficient>::limitsExceeded() {
   if (
-    this->maximumMonomialOperations > 0 &&
-    this->maximumMonomialOperations < this->numberMonomialOperations
+    this->computationLimits.maximumRAMPerRemainder > 0 &&
+    this->computationLimits.currentRAMRemainderMaximum >
+    this->computationLimits.maximumRAMPerRemainder
   ) {
     return true;
   }
   if (
-    this->maximumPolynomialDivisions > 0 &&
-    this->maximumPolynomialDivisions < this->numberPolynomialDivisions
+    this->computationLimits.maximumMonomialOperations > 0 &&
+    this->computationLimits.maximumMonomialOperations < this->computationLimits
+    .numberMonomialOperations
+  ) {
+    return true;
+  }
+  if (
+    this->computationLimits.maximumPolynomialDivisions > 0 &&
+    this->computationLimits.maximumPolynomialDivisions < this->
+    computationLimits.numberPolynomialDivisions
   ) {
     return true;
   }
@@ -389,7 +403,7 @@ bool GroebnerBasisComputation<Coefficient>::maybePushPseudorandomCandidateToTop
     return false;
   }
   this->basisCandidates.addOnTop(maybeCandidate);
-  this->numberPolynomialDivisions ++;
+  this->computationLimits.numberPolynomialDivisions ++;
   this->totalRandomMoves ++;
   return true;
 }
@@ -542,15 +556,7 @@ void GroebnerBasisComputation<Coefficient>::oneDivisonSubStepWithBasis(
   }
   if (this->flagDoProgressReport && report != nullptr) {
     std::stringstream out;
-    out << "Monomial operation count: " << this->numberMonomialOperations;
-    if (this->maximumMonomialOperations > 0) {
-      out << ", with a limit of " << this->maximumMonomialOperations;
-    }
-    out << ". Polynomial divisions: " << this->numberPolynomialDivisions;
-    if (this->maximumPolynomialDivisions > 0) {
-      out << ", with a limit of " << this->maximumPolynomialDivisions;
-    }
-    out << ".\n";
+    out << this->computationLimits.toString();
     out
     << "<br>Number of intermediate remainders: "
     << this->numberOfIntermediateRemainders
@@ -571,7 +577,9 @@ void GroebnerBasisComputation<Coefficient>::oneDivisonSubStepWithBasis(
     report->report(out.str());
   }
   remainder -= buffer;
-  this->numberMonomialOperations += buffer.size();
+  this->computationLimits.numberMonomialOperations += buffer.size();
+  int64_t ramUsage = RamUsageComputation::byteSize(remainder);
+  this->computationLimits.accountRamRemainder(ramUsage);
   if (this->flagDoLogDivision) {
     this->divisionReport.getElement().intermediateRemainders.addOnTop(
       remainder
@@ -580,7 +588,7 @@ void GroebnerBasisComputation<Coefficient>::oneDivisonSubStepWithBasis(
     this->divisionReport.getElement().intermediateHighlightedMonomials.addOnTop
     (empty);
   }
-  this->numberMonomialOperations ++;
+  this->computationLimits.numberMonomialOperations ++;
 }
 
 template <class Coefficient>
@@ -618,7 +626,7 @@ bool GroebnerBasisComputation<Coefficient>::oneDivisonStepWithBasis(
     ).addOnTop(highestMonomial);
   }
   currentRemainder.popMonomial(indexLeadingMonomial);
-  this->numberMonomialOperations ++;
+  this->computationLimits.numberMonomialOperations ++;
   return false;
 }
 
@@ -667,7 +675,7 @@ remainderDivisionByBasisFailureAllowed(
   if (this->flagDoLogDivision) {
     this->divisionReport.getElement().owner = this;
   }
-  this->numberPolynomialDivisions ++;
+  this->computationLimits.numberPolynomialDivisions ++;
   if (this->flagStoreQuotients) {
     this->quotients.setSize(this->basis.size);
     for (int i = 0; i < this->quotients.size; i ++) {
@@ -803,10 +811,8 @@ PolynomialSystem<Coefficient>::PolynomialSystem() {
 
 template <class Coefficient>
 GroebnerBasisComputation<Coefficient>::GroebnerBasisComputation() {
-  this->numberPolynomialDivisions = 0;
   this->numberOfIntermediateRemainders = 0;
-  this->maximumMonomialOperations = 0;
-  this->maximumPolynomialDivisions = 10000;
+  this->computationLimits.maximumPolynomialDivisions = 10000;
   this->flagDoLogDivision = false;
   this->flagStoreQuotients = false;
   this->flagFoundNewBasisElements = false;
@@ -877,8 +883,7 @@ void GroebnerBasisComputation<Coefficient>::initializeForGroebnerComputation(
   STACK_TRACE("GroebnerBasisComputation::initializeForGroebnerComputation");
   this->basisCandidates.setSize(0);
   this->basis.setSize(0);
-  this->numberPolynomialDivisions = 0;
-  this->numberMonomialOperations = 0;
+  this->computationLimits.resetCounts();
 }
 
 template <class Coefficient>
@@ -1302,12 +1307,9 @@ void PolynomialSystem<Coefficient>::polynomialSystemSolutionSimplificationPhase
   if (this->groebner.flagDoProgressReport) {
     std::stringstream reportStream;
     reportStream
-    << "Reducing input system without use of heuristics with "
-    << this->groebner.maximumPolynomialDivisions
-    << " maximum polynomial divisions "
-    << " and "
-    << this->groebner.maximumMonomialOperations
-    << " maximum monomial operations.";
+    << "Reducing input system without use of heuristics with limits: "
+    << this->groebner.computationLimits.toString();
+;
     report1.report(reportStream.str());
     this->reportRAMUsage();
   }
@@ -1335,7 +1337,7 @@ gaussianEliminationReturnFalseIfSystemIsContradictory(
     nullptr,
     nullptr,
     nullptr,
-    &this->groebner.numberMonomialOperations
+    &this->groebner.computationLimits.numberMonomialOperations
   );
   for (const Polynomial<Coefficient>& polynomial : inputOutputSystem) {
     if (polynomial.isConstant() && !polynomial.isEqualToZero()) {
@@ -1398,7 +1400,7 @@ oneSimplificationStepReturnTrueIfMoreSimplificationNeeded(
     "PolynomialSystem::"
     "oneSimplificationStepReturnTrueIfMoreSimplificationNeeded"
   );
-  this->groebner.numberPolynomialDivisions = 0;
+  this->groebner.computationLimits.numberPolynomialDivisions = 0;
   if (
     !this->gaussianEliminationReturnFalseIfSystemIsContradictory(
       inputOutputSystem
@@ -1432,7 +1434,7 @@ oneSimplificationStepReturnTrueIfMoreSimplificationNeeded(
     simplificationProgressReport.report(reportStream.str());
   }
   if (success && inputOutputSystem.size > 0) {
-    this->groebner.numberPolynomialDivisions = 0;
+    this->groebner.computationLimits.numberPolynomialDivisions = 0;
     success =
     this->groebner.transformToReducedGroebnerBasis(inputOutputSystem, false);
     this->extractSingleMonomialEquations(
@@ -1477,7 +1479,7 @@ oneSimplificationStepReturnTrueIfMoreSimplificationNeeded(
     simplificationProgressReport.report(reportStream.str());
   }
   this->numberOfSerreSystemComputations +=
-  this->groebner.numberPolynomialDivisions;
+  this->groebner.computationLimits.numberPolynomialDivisions;
   if (success) {
     if (this->isContradictoryReducedSystem(inputOutputSystem)) {
       this->flagSystemProvenToHaveNoSolution = true;
@@ -1609,10 +1611,11 @@ void PolynomialSystem<Coefficient>::setUpRecursiveComputation(
   this->flagUseMonomialBranchingOptimization;
   toBeModified.flagUsingAlgebraicClosure = this->flagUsingAlgebraicClosure;
   toBeModified.algebraicClosure = this->algebraicClosure;
-  toBeModified.groebner.maximumMonomialOperations =
-  this->groebner.maximumMonomialOperations;
-  toBeModified.groebner.maximumPolynomialDivisions =
-  this->groebner.maximumPolynomialDivisions;
+  PolynomialComputationLimits& limitsToBeModified =
+  toBeModified.groebner.computationLimits;
+  PolynomialComputationLimits& currentLimits =
+  this->groebner.computationLimits;
+  limitsToBeModified.copyMaximumsFrom(currentLimits);
   toBeModified.groebner.format = this->groebner.format;
   toBeModified.groebner.polynomialOrder = this->groebner.polynomialOrder;
   toBeModified.substitutionsProvider = this->substitutionsProvider;
@@ -1852,7 +1855,9 @@ bool PolynomialSystem<Coefficient>::maybeSolveWhenSystemHasSingleMonomials(
       MonomialPolynomial& monomial :
       this->singleMonomialEquationsFromEarlierStages
     ) {
-      this->singleMonomialEquationsFromEarlierStages.addOnTopNoRepetition(monomial);
+      this->singleMonomialEquationsFromEarlierStages.addOnTopNoRepetition(
+        monomial
+      );
     }
   }
   for (
@@ -2056,9 +2061,9 @@ std::string PolynomialSystem<Coefficient>::toStringCalculatorInputFromSystem(
   out
   << "{}("
   << "maximumPolynomialOperations="
-  << this->groebner.maximumPolynomialDivisions
+  << this->groebner.computationLimits.maximumPolynomialDivisions
   << ", maximumMonomialOperations="
-  << this->groebner.maximumMonomialOperations
+  << this->groebner.computationLimits.maximumMonomialOperations
   << ", ";
   for (int j = 0; j < inputSystem.size; j ++) {
     out << inputSystem[j].toString(&format);
@@ -2138,7 +2143,7 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystem(
   this->flagSystemSolvedOverBaseField = false;
   this->flagSystemProvenToHaveSolution = false;
   this->recursionCounterSerreLikeSystem = 0;
-  this->groebner.numberPolynomialDivisions = 0;
+  this->groebner.computationLimits.numberPolynomialDivisions = 0;
   this->numberOfSerreSystemComputations = 0;
   this->groebner.format.flagSuppressModP = true;
   this->recursionSystemRoot = this;
@@ -2349,7 +2354,7 @@ bool Polynomial<Coefficient>::leastCommonMultiple(
   computation.format.makeAlphabetXYZUW();
   computation.polynomialOrder.monomialOrder =
   MonomialPolynomial::orderForGreatestCommonDivisor();
-  computation.maximumMonomialOperations = - 1;
+  computation.computationLimits.maximumMonomialOperations = - 1;
   if (!computation.transformToReducedGroebnerBasis(basis, false)) {
     if (commentsOnFailure != nullptr) {
       *commentsOnFailure

@@ -202,7 +202,7 @@ bool SemisimpleLieAlgebra::attemptFindingHEF(
       *logStream << "<br>" << input[i].toString() << " = 0 ";
     }
   }
-  system.groebner.maximumPolynomialDivisions = 2001;
+  system.groebner.computationLimits.maximumPolynomialDivisions = 2001;
   system.groebner.polynomialOrder.monomialOrder =
   MonomialPolynomial::orderRightLargerWins();
   system.solveSerreLikeSystem(input);
@@ -7741,17 +7741,23 @@ std::string CandidateSemisimpleSubalgebra::toStringComputationConfiguration() {
   if (this->flagUseSlTwoRealization) {
     hintStringStream << "<br>Using sl(2) realizations. ";
   }
-  int numberMonomialOperations =
-  this->configuredSystemToSolve.groebner.numberMonomialOperations;
-  int numberPolynomialOperations =
-  this->configuredSystemToSolve.groebner.numberPolynomialDivisions;
-  if (numberMonomialOperations > 0 || numberPolynomialOperations > 0) {
+  PolynomialComputationLimits& limits =
+  this->configuredSystemToSolve.groebner.computationLimits;
+  int numberMonomialOperations = limits.numberMonomialOperations;
+  int numberPolynomialOperations = limits.numberPolynomialDivisions;
+  int startingRamUsage = limits.currentRAMRemainderMaximum;
+  if (
+    numberMonomialOperations > 0 ||
+    numberPolynomialOperations > 0 ||
+    startingRamUsage > 0
+  ) {
     hintStringStream
     << "<br>Monomial operations at start: "
-    << numberMonomialOperations;
-    hintStringStream
+    << numberMonomialOperations
     << "<br>Polynomial operations at start: "
-    << numberPolynomialOperations;
+    << numberPolynomialOperations
+    << "<br>Ram usage at start: "
+    << startingRamUsage;
   }
   return hintStringStream.str();
 }

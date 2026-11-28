@@ -1092,6 +1092,41 @@ public:
   }
 };
 
+// Limits on large polynomial computations
+struct PolynomialComputationLimits {
+public:
+  // Maximums:
+  int maximumMonomialOperations;
+  int maximumPolynomialDivisions;
+  int64_t maximumRAMPerRemainder;
+  // Current counts:
+  int numberPolynomialDivisions;
+  int numberMonomialOperations;
+  int64_t currentRAMRemainderMaximum;
+  void accountRamRemainder(int64_t ram) {
+    this->currentRAMRemainderMaximum =
+    MathRoutines::maximum(this->currentRAMRemainderMaximum, ram);
+  }
+  void resetCounts() {
+    this->numberPolynomialDivisions = 0;
+    this->numberMonomialOperations = 0;
+    this->currentRAMRemainderMaximum = 0;
+  }
+  void copyMaximumsFrom(const PolynomialComputationLimits& other) {
+    this->maximumMonomialOperations = other.maximumMonomialOperations;
+    this->maximumPolynomialDivisions = other.maximumPolynomialDivisions;
+    this->maximumRAMPerRemainder = other.maximumRAMPerRemainder;
+  }
+  std::string toString() const;
+  PolynomialComputationLimits():
+  maximumMonomialOperations(0),
+  maximumPolynomialDivisions(0),
+  maximumRAMPerRemainder(0),
+  numberPolynomialDivisions(0),
+  numberMonomialOperations(0),
+  currentRAMRemainderMaximum(0) {}
+};
+
 template <class Coefficient>
 class GroebnerBasisComputation {
   // A pseudorandom number that may be used to arbitrarily select
@@ -1112,10 +1147,6 @@ public:
   List<Polynomial<Coefficient> > quotients;
   List<Polynomial<Coefficient> > basisCandidates;
   List<GroebnerBasisElement<Coefficient> > basis;
-  int numberPolynomialDivisions;
-  int numberMonomialOperations;
-  int maximumMonomialOperations;
-  int maximumPolynomialDivisions;
   int numberOfIntermediateRemainders;
   int numberOfSymmetricDifferenceRounds;
   bool flagFoundNewBasisElements;
@@ -1124,6 +1155,7 @@ public:
   bool flagStoreQuotients;
   int maximumBasisCandidates;
   bool flagGeneratedAllSymmetricDifferenceCandidates;
+  PolynomialComputationLimits computationLimits;
   // A function that computes memory use of the ambient objects
   // or null if we don't have access to the ambient RAM use.
   Callable<int64_t>* ramUseExternal;

@@ -113,9 +113,11 @@ void CandidateSemisimpleSubalgebraArbitraryConstants::configurePolynomialSystem
     maximumPolynomialDivisions = 1000;
     maximumMonomialOperations = 20000;
   }
-  this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
+  this->output.configuredSystemToSolve.groebner.computationLimits.
+  maximumMonomialOperations =
   maximumMonomialOperations;
-  this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
+  this->output.configuredSystemToSolve.groebner.computationLimits.
+  maximumPolynomialDivisions =
   maximumPolynomialDivisions;
 }
 
@@ -127,23 +129,23 @@ configurePolynomialSystemC8() {
   );
   this->output.configuredSystemToSolve.algebraicClosure =
   this->output.owner->ownerField;
-  int& maximumPolynomialDivisions =
-  this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions;
-  int& maximumMonomialOperations =
-  this->output.configuredSystemToSolve.groebner.maximumMonomialOperations;
-  maximumPolynomialDivisions = 1000;
-  maximumMonomialOperations = 10000;
+  PolynomialComputationLimits& limits =
+  this->output.configuredSystemToSolve.groebner.computationLimits;
+  limits.maximumPolynomialDivisions = 1000;
+  limits.maximumMonomialOperations = 10000;
   DynkinType& embeddedType = this->output.weylNonEmbedded->dynkinType;
   if (embeddedType == A(16, 1) + A(16, 1)) {
     // System known to be contradictory but takes extra computational time.
-    maximumPolynomialDivisions = 20000;
-    maximumMonomialOperations = 50000;
+    limits.maximumPolynomialDivisions = 20000;
+    limits.maximumMonomialOperations = 50000;
+    limits.maximumRAMPerRemainder = 100000;
     this->output.configuredSystemToSolve.groebner.polynomialOrder.monomialOrder
     =
     MonomialPolynomial::orderLeftLargerWins();
     this->output.notesOnHardCoding =
     "Some of the non-realizable 2A^16_1 "
     "candidates require more operations to prove unsolveable.";
+    return;
   }
 }
 
@@ -155,19 +157,17 @@ configurePolynomialSystemE8() {
   );
   this->output.configuredSystemToSolve.algebraicClosure =
   this->output.owner->ownerField;
-  int& maximumPolynomialDivisions =
-  this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions;
-  int& maximumMonomialOperations =
-  this->output.configuredSystemToSolve.groebner.maximumMonomialOperations;
-  maximumMonomialOperations = 10000;
-  maximumPolynomialDivisions = 1000;
+  PolynomialComputationLimits& limits =
+  this->output.configuredSystemToSolve.groebner.computationLimits;
+  limits.maximumMonomialOperations = 10000;
+  limits.maximumPolynomialDivisions = 1000;
   DynkinType& embeddedType = this->output.weylNonEmbedded->dynkinType;
   this->output.configuredSystemToSolve.substitutionsProvider.
   oneIsFirstWhenRecursionDepthIsMultipleOf =
   3;
   if (embeddedType.getRank() == 1) {
-    maximumPolynomialDivisions = 2000;
-    maximumMonomialOperations = 10000;
+    limits.maximumPolynomialDivisions = 2000;
+    limits.maximumMonomialOperations = 10000;
     this->output.configuredSystemToSolve.substitutionsProvider.
     flagChooseSmallestIndexVariableFirst =
     true;
@@ -175,24 +175,24 @@ configurePolynomialSystemE8() {
   std::string embeddingLieAlgebraName = embeddedType.toString();
   if (embeddedType == A(20, 1) + A(4, 1)) {
     // System known to be contradictory but takes extra computational time.
-    maximumPolynomialDivisions = 2000;
-    maximumMonomialOperations = 10000;
+    limits.maximumPolynomialDivisions = 2000;
+    limits.maximumMonomialOperations = 10000;
   }
   if (embeddedType == A(16, 1) + A(8, 1)) {
-    maximumPolynomialDivisions = 200;
-    maximumMonomialOperations = 400;
+    limits.maximumPolynomialDivisions = 200;
+    limits.maximumMonomialOperations = 400;
   }
   if (embeddedType == A(84, 1) + A(4, 1)) {
-    maximumPolynomialDivisions = 1000;
-    maximumMonomialOperations = 10000;
+    limits.maximumPolynomialDivisions = 1000;
+    limits.maximumMonomialOperations = 10000;
     this->output.configuredSystemToSolve.substitutionsProvider.
     oneIsFirstWhenRecursionDepthIsMultipleOf =
     0;
   }
   if (embeddedType == A(28, 1) + A(3, 1) + A(3, 1)) {
     // System known to be contradictory.
-    maximumPolynomialDivisions = 10000;
-    maximumMonomialOperations = 40000;
+    limits.maximumPolynomialDivisions = 10000;
+    limits.maximumMonomialOperations = 40000;
     this->output.configuredSystemToSolve.substitutionsProvider.
     oneIsFirstWhenRecursionDepthIsMultipleOf =
     0;
@@ -204,8 +204,8 @@ configurePolynomialSystemE8() {
   }
   if (embeddedType == A(22, 1) + A(2, 1)) {
     // Has multiple h candidates, some of them do not yield solutions.
-    maximumPolynomialDivisions = 10000;
-    maximumMonomialOperations = 40000;
+    limits.maximumPolynomialDivisions = 10000;
+    limits.maximumMonomialOperations = 40000;
   }
   if (
     embeddedType == A(14, 1) + A(2, 1) &&
@@ -214,12 +214,12 @@ configurePolynomialSystemE8() {
     )
   ) {
     // System known to be contradictory.
-    maximumPolynomialDivisions = 40000;
-    maximumMonomialOperations = 40000;
+    limits.maximumPolynomialDivisions = 40000;
+    limits.maximumMonomialOperations = 40000;
   }
   if (embeddedType == A(12, 1) + A(4, 1)) {
-    maximumPolynomialDivisions = 20000;
-    maximumMonomialOperations = 20000;
+    limits.maximumPolynomialDivisions = 20000;
+    limits.maximumMonomialOperations = 20000;
     this->output.configuredSystemToSolve.groebner.polynomialOrder.monomialOrder
     =
     MonomialPolynomial::orderDegreeThenLeftLargerWins();
@@ -236,8 +236,8 @@ configurePolynomialSystemE8() {
     )
   ) {
     // The system is contradictory but harder to prove so.
-    maximumPolynomialDivisions = 200000;
-    maximumMonomialOperations = 1000000;
+    limits.maximumPolynomialDivisions = 200000;
+    limits.maximumMonomialOperations = 1000000;
   }
   if (
     embeddedType == A(7, 1) + A(1, 1) &&
@@ -245,20 +245,20 @@ configurePolynomialSystemE8() {
       List<Rational>({0, 1, 0, 1, 1, 1, 1, 1})
     )
   ) {
-    maximumMonomialOperations = 2000000;
-    maximumPolynomialDivisions = 2000000;
+    limits.maximumMonomialOperations = 2000000;
+    limits.maximumPolynomialDivisions = 2000000;
   }
   if (embeddedType == A(7, 1) + A(1, 1) + A(1, 1)) {
-    maximumMonomialOperations = 2000000;
-    maximumPolynomialDivisions = 2000000;
+    limits.maximumMonomialOperations = 2000000;
+    limits.maximumPolynomialDivisions = 2000000;
     this->output.notesOnHardCoding =
     "This type can be shown to be impossible: "
     "the centalizer of A_1^7 is of type G_2^2+A_1^1";
   }
   if (embeddedType == B(6, 2)) {
     // System is contradictory.
-    maximumMonomialOperations = 200000;
-    maximumPolynomialDivisions = 200000;
+    limits.maximumMonomialOperations = 200000;
+    limits.maximumPolynomialDivisions = 200000;
   }
   if (
     embeddedType == A(5, 1) + A(4, 1) &&
@@ -266,8 +266,8 @@ configurePolynomialSystemE8() {
       List<Rational>({0, 3, 3, 5, 4, 3, 2, 0})
     )
   ) {
-    maximumMonomialOperations = 10000;
-    maximumPolynomialDivisions = 50000;
+    limits.maximumMonomialOperations = 10000;
+    limits.maximumPolynomialDivisions = 50000;
     this->output.notesOnHardCoding =
     "Needs extra computational time to show it's impossible.";
   }
@@ -277,8 +277,8 @@ configurePolynomialSystemE8() {
       List<Rational>({0, 2, 2, 4, 4, 3, 2, 0})
     )
   ) {
-    maximumMonomialOperations = 10000;
-    maximumPolynomialDivisions = 50000;
+    limits.maximumMonomialOperations = 10000;
+    limits.maximumPolynomialDivisions = 50000;
     this->output.notesOnHardCoding =
     "Needs extra computational time to show it's impossible.";
   }
@@ -288,8 +288,8 @@ configurePolynomialSystemE8() {
       List<Rational>({0, 3, 3, 5, 4, 3, 2, 0})
     )
   ) {
-    maximumMonomialOperations = 10000;
-    maximumPolynomialDivisions = 50000;
+    limits.maximumMonomialOperations = 10000;
+    limits.maximumPolynomialDivisions = 50000;
     this->output.notesOnHardCoding =
     "Needs extra computational time to show it's impossible.";
   }
@@ -299,8 +299,8 @@ configurePolynomialSystemE8() {
       List<Rational>({3, 5, 6, 9, 7, 5, 3, 0})
     )
   ) {
-    maximumMonomialOperations = 100000;
-    maximumPolynomialDivisions = 100000;
+    limits.maximumMonomialOperations = 100000;
+    limits.maximumPolynomialDivisions = 100000;
     this->output.notesOnHardCoding =
     "Smaller computational bounds were "
     "not sufficient to prove this case is impossible.";
@@ -311,15 +311,15 @@ configurePolynomialSystemE8() {
       List<Rational>({- 4, - 8, - 8, - 12, - 8, - 6, - 4, - 2})
     )
   ) {
-    maximumMonomialOperations = 50000;
-    maximumPolynomialDivisions = 70000;
+    limits.maximumMonomialOperations = 50000;
+    limits.maximumPolynomialDivisions = 70000;
     this->output.notesOnHardCoding =
     "Smaller computational bounds were "
     "not sufficient to prove this case is impossible.";
   }
   if (embeddedType == A(4, 1) + A(4, 1)) {
-    maximumMonomialOperations = 100000;
-    maximumPolynomialDivisions = 100000;
+    limits.maximumMonomialOperations = 100000;
+    limits.maximumPolynomialDivisions = 100000;
     this->output.notesOnHardCoding =
     "Smaller computational bounds were "
     "not sufficient to prove this case is impossible.";
@@ -327,8 +327,8 @@ configurePolynomialSystemE8() {
   if (embeddedType == B(3, 2) + A(2, 1) + A(2, 1)) {
     this->output.notesOnHardCoding =
     "Computation took too long, so hard-coded some hints. ";
-    maximumMonomialOperations = 40000;
-    maximumPolynomialDivisions = 10000;
+    limits.maximumMonomialOperations = 40000;
+    limits.maximumPolynomialDivisions = 10000;
   }
 }
 
@@ -412,6 +412,8 @@ loadBuiltInGeneratorHintsC8() {
     );
     return true;
   }
+  PolynomialComputationLimits& limits =
+  this->output.configuredSystemToSolve.groebner.computationLimits;
   if (
     type == A(40, 1) + A(8, 1) &&
     this->output.hasHsScaledByTwo(
@@ -421,10 +423,8 @@ loadBuiltInGeneratorHintsC8() {
     this->output.notesOnHardCoding =
     "Computation was solved by solver quickly when ran in isolation "
     "but consumed too much RAM when ran in the full computation run. ";
-    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
-    10000;
-    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
-    10000;
+    limits.maximumMonomialOperations = 10000;
+    limits.maximumPolynomialDivisions = 10000;
     this->output.unknownNegativeGenerators[0] =
     g(- 1) + g(- 24) + g(- 34) + g(- 37) + g(- 38) + g(- 44);
     this->output.unknownNegativeGenerators[1] = - g(- 11) + g(- 20);
@@ -440,10 +440,8 @@ loadBuiltInGeneratorHintsC8() {
     "Computation was very slow "
     "with default computational limits, "
     "quickly handled by solver once these were relaxed.";
-    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
-    10000;
-    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
-    100000;
+    limits.maximumMonomialOperations = 10000;
+    limits.maximumPolynomialDivisions = 100000;
     this->output.unknownNegativeGenerators[0] =
     g(- 24) + g(- 35) *(- 9) + g(- 40) * 3 + g(- 42) + g(- 43);
     this->output.unknownNegativeGenerators[1] =
@@ -456,6 +454,8 @@ loadBuiltInGeneratorHintsC8() {
 bool CandidateSemisimpleSubalgebraArbitraryConstants::
 loadBuiltInGeneratorHintsE8() {
   DynkinType& type = this->output.weylNonEmbedded->dynkinType;
+  PolynomialComputationLimits& limits =
+  this->output.configuredSystemToSolve.groebner.computationLimits;
   if (type == A(14, 1)) {
     this->output.unknownNegativeGenerators.clear();
     this->output.unknownNegativeGenerators.addOnTop(
@@ -1116,10 +1116,8 @@ loadBuiltInGeneratorHintsE8() {
     "Isolated run of the solver works ok "
     "but consumes too much RAM, "
     "so seeding solution hints.";
-    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
-    50000;
-    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
-    10000;
+    limits.maximumMonomialOperations = 50000;
+    limits.maximumMonomialOperations = 10000;
     this->output.unknownNegativeGenerators[0] = g(- 102) + g(- 106) + g(- 107);
     return true;
   }
@@ -1137,10 +1135,8 @@ loadBuiltInGeneratorHintsE8() {
   ) {
     this->output.notesOnHardCoding =
     "Computation took too long, so hard-coded some hints. ";
-    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
-    20000;
-    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
-    10000;
+    limits.maximumMonomialOperations = 20000;
+    limits.maximumPolynomialDivisions = 10000;
     this->output.unknownNegativeGenerators[2] = g(- 51) - g(- 52) + g(- 69);
     return true;
   }
@@ -1155,10 +1151,8 @@ loadBuiltInGeneratorHintsE8() {
   ) {
     this->output.notesOnHardCoding =
     "Computation took too long, so hard-coded some hints. ";
-    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
-    40000;
-    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
-    10000;
+    limits.maximumMonomialOperations = 40000;
+    limits.maximumPolynomialDivisions = 10000;
     this->output.unknownNegativeGenerators[1] =
     g(60) * 2 + g(59) + g(58) + g(15);
     return true;
@@ -1173,10 +1167,8 @@ loadBuiltInGeneratorHintsE8() {
   ) {
     this->output.notesOnHardCoding =
     "Computation took too long, so hard-coded some hints. ";
-    this->output.configuredSystemToSolve.groebner.maximumMonomialOperations =
-    40000;
-    this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions =
-    10000;
+    limits.maximumMonomialOperations = 40000;
+    limits.maximumPolynomialDivisions = 10000;
     this->output.unknownNegativeGenerators[0] = g(- 104) + g(- 105) + g(- 106);
     this->output.unknownNegativeGenerators[1] = g(119);
     this->output.unknownNegativeGenerators[2] = g(- 31) + g(- 38);

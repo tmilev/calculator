@@ -1147,7 +1147,7 @@ void LargeIntegerUnsigned::multiplyByShiftedUInt(
 ) const {
   LargeIntegerUnsigned converted;
   converted.assignShiftedUInt(x, shift);
-  this->multiplyByDigitByDigit(converted, output);
+  LargeIntegerUnsigned::multiply(*this, converted, output);
 }
 
 void LargeIntegerUnsigned::addLargeIntegerUnsignedShiftedTimesDigit(
@@ -1595,7 +1595,7 @@ void LargeIntegerUnsigned::leastCommonMultiple(
     << global.fatal;
   }
   LargeIntegerUnsigned::greatestCommonDivisor(a, b, divisor);
-  a.multiplyByDigitByDigit(b, product);
+  LargeIntegerUnsigned::multiply(a, b, product);
   output = product;
   output.divideWithRemainder(divisor, output, product);
   if (output.isEqualToZero()) {
@@ -3047,4 +3047,22 @@ bool FormatExpressions::toMathMLIsFractionLikeWithUnitNumerator(
   outputSign = input.isNegative() ? - 1 : 1;
   outputDenominatorString = input.getDenominator().toMathML(format);
   return true;
+}
+
+std::string PolynomialComputationLimits::toString() const {
+  std::stringstream out;
+  out << "Monomial operation count: " << this->numberMonomialOperations;
+  if (this->maximumMonomialOperations > 0) {
+    out << ", with a limit of " << this->maximumMonomialOperations;
+  }
+  out << ". Polynomial divisions: " << this->numberPolynomialDivisions;
+  if (this->maximumPolynomialDivisions > 0) {
+    out << ", with a limit of " << this->maximumPolynomialDivisions;
+  }
+  out << ". Largest remainder RAM use: " << this->currentRAMRemainderMaximum;
+  if (this->maximumRAMPerRemainder > 0) {
+    out << ", with a limit of " << this->maximumRAMPerRemainder;
+  }
+  out << ".\n";
+  return out.str();
 }

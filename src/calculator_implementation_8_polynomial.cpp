@@ -1064,7 +1064,8 @@ bool GroebnerComputationCalculator::compute() {
     groebnerComputation.polynomialOrder = this->getOrder();
     inputGroebner = this->inputVector;
     outputGroebner = this->inputVector;
-    groebnerComputation.maximumPolynomialDivisions = this->upperBound;
+    groebnerComputation.computationLimits.maximumPolynomialDivisions =
+    this->upperBound;
     bool success =
     groebnerComputation.transformToReducedGroebnerBasis(outputGroebner, true);
     return
@@ -1074,7 +1075,8 @@ bool GroebnerComputationCalculator::compute() {
   } else {
     List<Polynomial<ElementZmodP> > outputGroebner;
     GroebnerBasisComputation<ElementZmodP> groebnerComputation;
-    groebnerComputation.maximumPolynomialDivisions = this->upperBound;
+    groebnerComputation.computationLimits.maximumPolynomialDivisions =
+    this->upperBound;
     groebnerComputation.polynomialOrder = this->getOrder();
     outputGroebner = this->inputVectorModP;
     bool success =
@@ -1108,9 +1110,8 @@ bool GroebnerComputationCalculator::prepareResultAndReport(
     out
     << "<br>Minimal Groebner basis with "
     << outputGroebner.size
-    << " elements, computed using algorithm 1, using "
-    << groebnerComputation.numberPolynomialDivisions
-    << " polynomial divisions. ";
+    << " elements, computed using algorithm 1. Computation limits follow. "
+    << groebnerComputation.computationLimits.toString();
     for (int i = 0; i < outputGroebner.size; i ++) {
       out
       << "<br> "

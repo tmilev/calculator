@@ -337,8 +337,11 @@ public:
     }
     Comparator(
       bool(*inputLeftGreaterThanRight)(const Object& left, const Object& right)
+      ,
+      const std::string& inputName
     ) {
       this->setComparison(inputLeftGreaterThanRight);
+      this->name = inputName;
     }
     bool checkConsistency() const {
       if (this->leftGreaterThanRight == nullptr) {
@@ -366,6 +369,14 @@ public:
         return true;
       }
       return left == right;
+    }
+    std::string toString() const {
+      std::stringstream out;
+      out << this->name;
+      if (this->leftGreaterThanRight == nullptr) {
+        out << "[nullptr]";
+      }
+      return out.str();
     }
   };
 

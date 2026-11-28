@@ -1322,6 +1322,7 @@ public:
     ExpressionContext& context,
     Expression& output,
     bool startWithAlgebraicClosure,
+    const std::string& order,
     int maximumPolynomialDivisions = 200,
     int maximumMonomialOperations = 1000
   );

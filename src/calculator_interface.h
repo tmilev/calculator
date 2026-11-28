@@ -4279,6 +4279,7 @@ public:
     int maximumNumberOfMonomialOperations;
     int maximumNumberOfPolynomialOperations;
     int modulus;
+    std::string order;
     PolynomialSystemInput():
     maximumNumberOfMonomialOperations(0),
     maximumNumberOfPolynomialOperations(0),

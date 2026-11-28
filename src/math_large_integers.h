@@ -189,6 +189,11 @@ public:
     LargeIntegerUnsigned& output
   );
   unsigned int hashFunction() const;
+  static void multiply(
+    const LargeIntegerUnsigned& left,
+    const LargeIntegerUnsigned& right,
+    LargeIntegerUnsigned& output
+  );
   void multiplyBy(const LargeIntegerUnsigned& right);
   void operator*=(const LargeIntegerUnsigned& right);
   void operator*=(unsigned int x);

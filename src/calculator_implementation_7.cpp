@@ -1208,7 +1208,7 @@ bool CalculatorFunctions::solvePolynomialSystem(
   }
   return
   CalculatorFunctions::solvePolynomialSystem(
-    calculator, polynomialsRational, context, output, false
+    calculator, polynomialsRational, context, output, false, ""
   );
 }
 
@@ -1292,6 +1292,7 @@ bool CalculatorFunctions::solvePolynomialSystem(
   ExpressionContext& context,
   Expression& output,
   bool startWithAlgebraicClosure,
+  const std::string& order,
   int maximumPolynomialDivisions,
   int maximumMonomialOperations
 ) {
@@ -1299,16 +1300,25 @@ bool CalculatorFunctions::solvePolynomialSystem(
   PolynomialSystem<AlgebraicNumber> system;
   context.getFormat(system.groebner.format);
   ProgressReport report;
-  report.reportStream()
-  << "<br>The context variables:<br>"
-  << context.toString();
-  report.report();
   Vector<Polynomial<AlgebraicNumber> > polynomials;
   polynomials = input;
   system.groebner.maximumPolynomialDivisions = maximumPolynomialDivisions;
   system.groebner.maximumMonomialOperations = maximumMonomialOperations;
   system.groebner.polynomialOrder.monomialOrder =
   MonomialPolynomial::orderDefault();
+  std::stringstream reportStream;
+  reportStream << "<br>The context variables:<br>" << context.toString();
+  if (order == "lex") {
+    system.groebner.polynomialOrder.monomialOrder =
+    MonomialPolynomial::orderLeftLargerWins();
+    reportStream << "<br><b>Lex order selected.</b>";
+  }
+  if (order == "revlex") {
+    system.groebner.polynomialOrder.monomialOrder =
+    MonomialPolynomial::orderRightLargerWins();
+    reportStream << "<br><b>Rev-lex order selected.</b>";
+  }
+  report.report(reportStream.str());
   system.algebraicClosure = &calculator.objectContainer.algebraicClosure;
   system.flagTryDirectlySolutionOverAlgebraicClosure =
   startWithAlgebraicClosure;
@@ -1368,7 +1378,7 @@ bool CalculatorFunctions::extractPolynomialSystemInputsFromArguments(
     ) {
       namedParameters.getValueNoFail(
         Calculator::Functions::Names::Polynomials::maximumMonomialOperations
-      ).isSmallInteger(&output.maximumNumberOfMonomialOperations);
+      ).isIntegerFittingInInt(&output.maximumNumberOfMonomialOperations);
     }
     if (
       namedParameters.contains(
@@ -1377,7 +1387,7 @@ bool CalculatorFunctions::extractPolynomialSystemInputsFromArguments(
     ) {
       namedParameters.getValueNoFail(
         Calculator::Functions::Names::Polynomials::maximumPolynomialOperations
-      ).isSmallInteger(&output.maximumNumberOfPolynomialOperations);
+      ).isIntegerFittingInInt(&output.maximumNumberOfPolynomialOperations);
     }
     if (
       namedParameters.contains(
@@ -1386,7 +1396,17 @@ bool CalculatorFunctions::extractPolynomialSystemInputsFromArguments(
     ) {
       namedParameters.getValueNoFail(
         Calculator::Functions::Names::Polynomials::modulus
-      ).isSmallInteger(&output.modulus);
+      ).isIntegerFittingInInt(&output.modulus);
+    }
+    if (
+      namedParameters.contains(
+        Calculator::Functions::Names::Polynomials::order
+      )
+    ) {
+      output.order =
+      namedParameters.getValueNoFail(
+        Calculator::Functions::Names::Polynomials::order
+      ).toString();
     }
   }
   Expression inputTransformed;
@@ -1456,6 +1476,7 @@ bool CalculatorFunctions::solveSerreLikeSystem(
     polynomialSystem.context,
     output,
     startWithAlgebraicClosure,
+    "",
     polynomialSystem.maximumNumberOfPolynomialOperations,
     polynomialSystem.maximumNumberOfMonomialOperations
   );

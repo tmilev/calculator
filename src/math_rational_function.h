@@ -1791,9 +1791,8 @@ bool RationalFraction<Coefficient>::getRelations(
     currentPoly -= currentGenerator;
   }
   GroebnerBasisComputation<Rational> computation;
-  computation.polynomialOrder.monomialOrder.setComparison(
-    MonomialPolynomial::greaterThan_leftLargerWins
-  );
+  computation.polynomialOrder.monomialOrder =
+  MonomialPolynomial::orderLeftLargerWins();
   if (!computation.transformToReducedGroebnerBasis(groebnerBasis, false)) {
     comments << "Failed to find Groebner basis";
     return false;

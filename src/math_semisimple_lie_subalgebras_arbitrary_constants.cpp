@@ -76,8 +76,8 @@ void CandidateSemisimpleSubalgebraArbitraryConstants::configurePolynomialSystem
   this->output.owner->ownerField;
   this->output.configuredSystemToSolve.groebner.
   initializeForGroebnerComputation();
-  this->output.configuredSystemToSolve.groebner.polynomialOrder.monomialOrder.
-  setComparison(MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins);
+  this->output.configuredSystemToSolve.groebner.polynomialOrder.monomialOrder =
+  MonomialPolynomial::orderDegreeThenRightSmallerWins();
   DynkinType& embeddedType = this->output.weylNonEmbedded->dynkinType;
   if (embeddedType == C(1, 5)) {
     // Known to run slow in this type.
@@ -131,13 +131,19 @@ configurePolynomialSystemC8() {
   this->output.configuredSystemToSolve.groebner.maximumPolynomialDivisions;
   int& maximumMonomialOperations =
   this->output.configuredSystemToSolve.groebner.maximumMonomialOperations;
-  maximumMonomialOperations = 10000;
   maximumPolynomialDivisions = 1000;
+  maximumMonomialOperations = 10000;
   DynkinType& embeddedType = this->output.weylNonEmbedded->dynkinType;
   if (embeddedType == A(16, 1) + A(16, 1)) {
     // System known to be contradictory but takes extra computational time.
-    maximumPolynomialDivisions = 10000;
+    maximumPolynomialDivisions = 20000;
     maximumMonomialOperations = 50000;
+    this->output.configuredSystemToSolve.groebner.polynomialOrder.monomialOrder
+    =
+    MonomialPolynomial::orderLeftLargerWins();
+    this->output.notesOnHardCoding =
+    "Some of the non-realizable 2A^16_1 "
+    "candidates require more operations to prove unsolveable.";
   }
 }
 

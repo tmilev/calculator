@@ -129,7 +129,7 @@ LargeIntegerUnsigned LargeIntegerUnsigned::operator*(
   const LargeIntegerUnsigned& x
 ) const {
   LargeIntegerUnsigned result;
-  this->multiplyByDigitByDigit(x, result);
+  LargeIntegerUnsigned::multiply(*this, x, result);
   return result;
 }
 
@@ -270,6 +270,14 @@ void LargeIntegerUnsigned::multiplyByUInt(unsigned int x) {
   LargeIntegerUnsigned otherCopy;
   otherCopy.assignShiftedUInt(x, 0);
   this->multiplyBy(otherCopy);
+}
+
+void LargeIntegerUnsigned::multiply(
+  const LargeIntegerUnsigned& left,
+  const LargeIntegerUnsigned& right,
+  LargeIntegerUnsigned& output
+) {
+  LargeIntegerUnsigned::karatsubaProduct(left, right, output);
 }
 
 void LargeIntegerUnsigned::multiplyBy(const LargeIntegerUnsigned& x) {

@@ -3600,7 +3600,6 @@ FormatExpressions::FormatExpressions() {
   this->matrixColumnVerticalLineIndex = - 1;
   this->flagQuasiDiffOpCombineWeylPart = true;
   this->numberOfAmpersandsPerNewLineForLaTeX = 0;
-  this->monomialOrder = nullptr;
   this->flagExpressionIsTopLevel = true;
   this->flagExpressionNewLineAllowed = false;
   this->flagIncludeLieAlgebraTypes = true;

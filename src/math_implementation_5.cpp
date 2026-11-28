@@ -1238,7 +1238,8 @@ bool MonomialPolynomial::greaterThan_rightLargerWins(
 
 List<MonomialPolynomial>::Comparator& MonomialPolynomial::orderDefault() {
   static List<MonomialPolynomial>::Comparator result(
-    MonomialPolynomial::greaterThan_totalDegree_leftLargerWins
+    MonomialPolynomial::greaterThan_totalDegree_leftLargerWins,
+    "totalDegreeLeftLargerWins"
   );
   return result;
 }
@@ -1246,7 +1247,23 @@ List<MonomialPolynomial>::Comparator& MonomialPolynomial::orderDefault() {
 List<MonomialPolynomial>::Comparator& MonomialPolynomial::
 orderForGreatestCommonDivisor() {
   static List<MonomialPolynomial>::Comparator result(
-    MonomialPolynomial::greaterThan_rightLargerWins
+    MonomialPolynomial::greaterThan_rightLargerWins, "rightLargerWins"
+  );
+  return result;
+}
+
+List<MonomialPolynomial>::Comparator& MonomialPolynomial::orderLeftLargerWins()
+{
+  static List<MonomialPolynomial>::Comparator result(
+    MonomialPolynomial::greaterThan_leftLargerWins, "leftLargerWins"
+  );
+  return result;
+}
+
+List<MonomialPolynomial>::Comparator& MonomialPolynomial::orderRightLargerWins(
+) {
+  static List<MonomialPolynomial>::Comparator result(
+    MonomialPolynomial::greaterThan_rightLargerWins, "rightLargerWins"
   );
   return result;
 }
@@ -1254,7 +1271,17 @@ orderForGreatestCommonDivisor() {
 List<MonomialPolynomial>::Comparator& MonomialPolynomial::
 orderDegreeThenLeftLargerWins() {
   static List<MonomialPolynomial>::Comparator result(
-    MonomialPolynomial::greaterThan_totalDegree_leftLargerWins
+    MonomialPolynomial::greaterThan_totalDegree_leftLargerWins,
+    "totalDegreeLeftLargerWins"
+  );
+  return result;
+}
+
+List<MonomialPolynomial>::Comparator& MonomialPolynomial::
+orderDegreeThenRightSmallerWins() {
+  static List<MonomialPolynomial>::Comparator result(
+    MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins,
+    "totalDegreeRightSmallerWins"
   );
   return result;
 }

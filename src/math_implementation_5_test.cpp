@@ -43,18 +43,20 @@ bool MonomialPolynomialTest::testMonomialOrdersSatisfyTheDefinition() {
   xOneXtwo = xOne;
   xOneXtwo *= xTwo;
   List<List<MonomialPolynomial>::Comparator> allOrders;
-  allOrders.addOnTop(MonomialPolynomial::greaterThan_leftLargerWins);
-  allOrders.lastObject()->name = "lexicographic";
-  allOrders.addOnTop(MonomialPolynomial::greaterThan_rightLargerWins);
-  allOrders.lastObject()->name = "lexicographic opposite";
+  allOrders.addOnTop(MonomialPolynomial::orderLeftLargerWins());
+  allOrders.addOnTop(MonomialPolynomial::orderRightLargerWins());
   allOrders.addOnTop(
-    MonomialPolynomial::greaterThan_totalDegree_leftLargerWins
+    List<MonomialPolynomial>::Comparator(
+      MonomialPolynomial::greaterThan_totalDegree_leftLargerWins,
+      "totalDegreeLeftLarger"
+    )
   );
-  allOrders.lastObject()->name = "graded lexicographic";
   allOrders.addOnTop(
-    MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins
+    List<MonomialPolynomial>::Comparator(
+      MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins,
+      "totalDegreeRightSmallerWins"
+    )
   );
-  allOrders.lastObject()->name = "graded reverse lexicographic";
   List<List<MonomialPolynomial> > elementsIncreasingOrder({
       {one, xOne, xOneSquared},
       {one, xTwo, xTwoSquared},

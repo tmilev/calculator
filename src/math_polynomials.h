@@ -180,6 +180,10 @@ public:
   static List<MonomialPolynomial>::Comparator& orderDefault();
   static List<MonomialPolynomial>::Comparator& orderForGreatestCommonDivisor();
   static List<MonomialPolynomial>::Comparator& orderDegreeThenLeftLargerWins();
+  static List<MonomialPolynomial>::Comparator& orderLeftLargerWins();
+  static List<MonomialPolynomial>::Comparator& orderRightLargerWins();
+  static List<MonomialPolynomial>::Comparator& orderDegreeThenRightSmallerWins(
+  );
   // "Graded reverse lexicographic" order.
   // We compare by total degree.
   // If tied by total degree, compare right to left.
@@ -740,6 +744,14 @@ public:
     std::stringstream* commentsOnFailure
   );
   bool hasSmallIntegralPositivePowers(int* whichTotalDegree) const;
+  bool hasVariableIndex(int index) const {
+    for (const MonomialPolynomial& monomial : this->monomials) {
+      if (monomial(index) != 0) {
+        return true;
+      }
+    }
+    return false;
+  }
   bool hasNonNegativeIntegralExponents() const;
   static Polynomial<Coefficient> zeroStatic() {
     Polynomial<Coefficient> zero;
@@ -1195,7 +1207,7 @@ public:
   );
   void checkConsistency();
   void initializeForGroebnerComputation();
-  std::string toStringLetterOrder() const;
+  std::string toStringLetterOrder(int numberOfVariables = - 1) const;
   std::string toStringPolynomialBasisStatusLong();
   std::string toStringPolynomialBasisStatusShort();
   std::string toStringLimits() const;
@@ -1238,6 +1250,11 @@ public:
 
 template <class Coefficient>
 class PolynomialSystem {
+private:
+  void maybeAppendRelevantMonomialEquation(
+    const MonomialPolynomial& monomial,
+    List<Polynomial<Coefficient> >& inputSystem
+  );
 public:
   int numberOfSerreSystemComputations;
   int recursionCounterSerreLikeSystem;
@@ -1259,6 +1276,10 @@ public:
   Coefficient sampleCoefficient;
   List<Polynomial<Coefficient> > gaussianEliminatedSystem;
   AlgebraicClosureRationals* algebraicClosure;
+  // Single-monomial equations implied by the system and
+  // found at this stage.
+  HashedList<MonomialPolynomial> singleMonomialEquations;
+  HashedList<MonomialPolynomial> singleMonomialEquationsFromEarlierStages;
   // Additional polynomial equations that were added to the system
   // to help find a solution more quickly.
   // The hints are not necessarily a consequence of the polynomial system.
@@ -1274,6 +1295,7 @@ public:
   GroebnerBasisComputation<Coefficient> groebner;
   MemorySaving<PolynomialSystem<Coefficient> > computationUsedInRecursiveCalls;
   List<Coefficient> systemSolution;
+  // The variables we have solved for so far.
   Selection solutionsFound;
   List<PolynomialSubstitution<Coefficient> > impliedSubstitutions;
   ArbitrarySubstitutionsProvider<Coefficient> substitutionsProvider;

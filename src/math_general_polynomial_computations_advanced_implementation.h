@@ -461,12 +461,19 @@ int GroebnerBasisComputation<Coefficient>::minimalNumberOfVariables() const {
 }
 
 template <class Coefficient>
-std::string GroebnerBasisComputation<Coefficient>::toStringLetterOrder() const {
+std::string GroebnerBasisComputation<Coefficient>::toStringLetterOrder(
+  int numberOfVariables
+) const {
   STACK_TRACE("GroebnerBasisComputation::toStringLetterOrder");
   std::stringstream out;
-  int numberOfVariables = this->minimalNumberOfVariables();
+  if (numberOfVariables < 0) {
+    numberOfVariables = this->minimalNumberOfVariables();
+  }
   List<MonomialPolynomial> variables;
-  out << "Variable name(s). Listed in lexicographic order. ";
+  out
+  << "Variable name(s), sorted. Monomial order: ["
+  << this->polynomialOrder.monomialOrder.toString()
+  << "]. ";
   variables.setSize(numberOfVariables);
   for (int i = 0; i < variables.size; i ++) {
     variables[i].makeEi(i, 1);
@@ -814,6 +821,7 @@ GroebnerBasisComputation<Coefficient>::GroebnerBasisComputation() {
   this->ramUseExternal = nullptr;
   this->ticksSinceLastRAMMEmoryCheck = 0;
   this->ticksPerRAMMemoryCheck = 500;
+  this->polynomialOrder.monomialOrder = MonomialPolynomial::orderDefault();
 }
 
 template <class Coefficient>
@@ -1408,6 +1416,9 @@ oneSimplificationStepReturnTrueIfMoreSimplificationNeeded(
   List<Polynomial<Coefficient> > systemBeforeTransformation =
   inputOutputSystem;
   bool success = this->groebner.transformToReducedBasis(inputOutputSystem);
+  this->extractSingleMonomialEquations(
+    inputOutputSystem, this->singleMonomialEquationsFromEarlierStages
+  );
   if (
     this->findAndApplyImpliedSubstitutions(
       inputOutputSystem, substitutionsProgressReport
@@ -1424,6 +1435,9 @@ oneSimplificationStepReturnTrueIfMoreSimplificationNeeded(
     this->groebner.numberPolynomialDivisions = 0;
     success =
     this->groebner.transformToReducedGroebnerBasis(inputOutputSystem, false);
+    this->extractSingleMonomialEquations(
+      inputOutputSystem, this->singleMonomialEquationsFromEarlierStages
+    );
   }
   if (!success) {
     // The system is too large; we ran out of computational budget.
@@ -1803,6 +1817,24 @@ void PolynomialSystem<Coefficient>::solveWhenSystemHasSingleMonomials(
 }
 
 template <class Coefficient>
+void PolynomialSystem<Coefficient>::maybeAppendRelevantMonomialEquation(
+  const MonomialPolynomial& monomial,
+  List<Polynomial<Coefficient> >& inputSystem
+) {
+  for (int i = 0; i < monomial.minimalNumberOfVariables(); i ++) {
+    if (monomial(i) == 0) {
+      continue;
+    }
+    for (Polynomial<Coefficient>& equation : inputSystem) {
+      if (equation.hasVariableIndex(i)) {
+        this->singleMonomialEquations.addOnTop(monomial);
+        return;
+      }
+    }
+  }
+}
+
+template <class Coefficient>
 bool PolynomialSystem<Coefficient>::maybeSolveWhenSystemHasSingleMonomials(
   List<Polynomial<Coefficient> >& inputSystem
 ) {
@@ -1810,13 +1842,30 @@ bool PolynomialSystem<Coefficient>::maybeSolveWhenSystemHasSingleMonomials(
   if (!this->flagUseMonomialBranchingOptimization) {
     return false;
   }
-  HashedList<MonomialPolynomial> singleMonomialEquations;
-  this->extractSingleMonomialEquations(inputSystem, singleMonomialEquations);
-  if (singleMonomialEquations.size <= 0) {
+  this->extractSingleMonomialEquations(
+    inputSystem, this->singleMonomialEquations
+  );
+  if (
+    this != this->recursionSystemRoot && this->recursionSystemRoot != nullptr
+  ) {
+    for (
+      MonomialPolynomial& monomial :
+      this->singleMonomialEquationsFromEarlierStages
+    ) {
+      this->singleMonomialEquationsFromEarlierStages.addOnTopNoRepetition(monomial);
+    }
+  }
+  for (
+    MonomialPolynomial& monomial :
+    this->singleMonomialEquationsFromEarlierStages
+  ) {
+    this->maybeAppendRelevantMonomialEquation(monomial, inputSystem);
+  }
+  if (this->singleMonomialEquations.size <= 0) {
     return false;
   }
   this->solveWhenSystemHasSingleMonomials(
-    inputSystem, singleMonomialEquations
+    inputSystem, this->singleMonomialEquations
   );
   return true;
 }
@@ -1852,6 +1901,9 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystemRecursively(
   }
   this->gaussianEliminatedSystem = inputSystem;
   this->reportRAMUsage();
+  this->extractSingleMonomialEquations(
+    inputSystem, this->singleMonomialEquationsFromEarlierStages
+  );
   // The workhorse step that computes Groebner bases:
   this->polynomialSystemSolutionSimplificationPhase(inputSystem);
   if (
@@ -2110,6 +2162,9 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystem(
     reportStream
     << "Solving system:<br>"
     << this->toStringCalculatorInputFromSystem(inputSystem);
+    reportStream
+    << "<br>"
+    << this->groebner.toStringLetterOrder(numberOfVariables);
     report.report(reportStream.str());
   }
   if (this->algebraicClosure == nullptr) {

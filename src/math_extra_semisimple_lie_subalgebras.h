@@ -541,6 +541,7 @@ public:
   std::string toStringSystemPart2(FormatExpressions* format = nullptr) const;
   std::string toStringInvolvedPositiveRoots() const;
   std::string toStringSubSystems() const;
+  std::string toStringComputationConfiguration();
   // Prints the Serre relations that only involve some of the generators.
   // Ignores the generators that match the cartan elements whose
   // weights match cartan generators whose index is out of the given range.

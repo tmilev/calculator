@@ -29,7 +29,8 @@ polynomialDivisionVerboseGradedReverseLexicographic(
   Calculator& calculator, const Expression& input, Expression& output
 ) {
   List<MonomialPolynomial>::Comparator order(
-    MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins
+    MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins,
+    "totalDegreeRightSmallerWins"
   );
   return
   CalculatorFunctionsPolynomial::polynomialDivisionVerbose(
@@ -44,7 +45,7 @@ bool CalculatorFunctionsPolynomial::polynomialDivisionVerboseLexicographic(
     "CalculatorFunctionsPolynomial::polynomialDivisionVerboseLexicographic"
   );
   List<MonomialPolynomial>::Comparator order(
-    MonomialPolynomial::greaterThan_leftLargerWins
+    MonomialPolynomial::greaterThan_leftLargerWins, "leftLargerWins"
   );
   return
   CalculatorFunctionsPolynomial::polynomialDivisionVerbose(
@@ -56,9 +57,8 @@ bool CalculatorFunctionsPolynomial::
 polynomialDivisionVerboseLexicographicOpposite(
   Calculator& calculator, const Expression& input, Expression& output
 ) {
-  List<MonomialPolynomial>::Comparator order(
-    MonomialPolynomial::greaterThan_rightLargerWins
-  );
+  List<MonomialPolynomial>::Comparator order =
+  MonomialPolynomial::orderRightLargerWins();
   return
   CalculatorFunctionsPolynomial::polynomialDivisionVerbose(
     calculator, input, output, &order
@@ -1021,24 +1021,17 @@ PolynomialOrder GroebnerComputationCalculator::getOrder() const {
   PolynomialOrder result;
   switch (this->order) {
   case MonomialPolynomial::Order::gradedLexicographic:
-    result.monomialOrder.setComparison(
-      MonomialPolynomial::greaterThan_totalDegree_leftLargerWins
-    );
+    result.monomialOrder = MonomialPolynomial::orderDegreeThenLeftLargerWins();
     break;
   case MonomialPolynomial::Order::gradedReverseLexicographic:
-    result.monomialOrder.setComparison(
-      MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins
-    );
+    result.monomialOrder =
+    MonomialPolynomial::orderDegreeThenRightSmallerWins();
     break;
   case MonomialPolynomial::Order::lexicographicOpposite:
-    result.monomialOrder.setComparison(
-      MonomialPolynomial::greaterThan_rightLargerWins
-    );
+    result.monomialOrder = MonomialPolynomial::orderRightLargerWins();
     break;
   case MonomialPolynomial::Order::lexicographic:
-    result.monomialOrder.setComparison(
-      MonomialPolynomial::greaterThan_leftLargerWins
-    );
+    result.monomialOrder = MonomialPolynomial::orderLeftLargerWins();
     break;
   default:
     global.fatal << "Unexpected order value: " << this->order << global.fatal;

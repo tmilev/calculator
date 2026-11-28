@@ -203,9 +203,8 @@ bool SemisimpleLieAlgebra::attemptFindingHEF(
     }
   }
   system.groebner.maximumPolynomialDivisions = 2001;
-  system.groebner.polynomialOrder.monomialOrder.setComparison(
-    MonomialPolynomial::greaterThan_rightLargerWins
-  );
+  system.groebner.polynomialOrder.monomialOrder =
+  MonomialPolynomial::orderRightLargerWins();
   system.solveSerreLikeSystem(input);
   if (!system.flagSystemSolvedOverBaseField) {
     if (logStream != nullptr) {
@@ -7721,6 +7720,42 @@ void SemisimpleSubalgebras::resetComputations() {
   this->subalgebras.clear();
 }
 
+std::string CandidateSemisimpleSubalgebra::toStringComputationConfiguration() {
+  std::stringstream hintStringStream;
+  if (this->flagUsedBuiltInRealization) {
+    hintStringStream
+    << "<br><b style='color:green'>Subalgebra has built-in hints. </b>";
+  } else {
+    hintStringStream
+    << "<br><b style='color:blue'>No built-in hints found. </b>";
+  }
+  if (this->notesOnHardCoding != "") {
+    hintStringStream
+    << "<br><b style='color:green'>"
+    << this->notesOnHardCoding
+    << "</b>";
+  }
+  if (this->flagUsedInducingSubalgebraRealization) {
+    hintStringStream << "<br>Trying to induce from subalgebra. ";
+  }
+  if (this->flagUseSlTwoRealization) {
+    hintStringStream << "<br>Using sl(2) realizations. ";
+  }
+  int numberMonomialOperations =
+  this->configuredSystemToSolve.groebner.numberMonomialOperations;
+  int numberPolynomialOperations =
+  this->configuredSystemToSolve.groebner.numberPolynomialDivisions;
+  if (numberMonomialOperations > 0 || numberPolynomialOperations > 0) {
+    hintStringStream
+    << "<br>Monomial operations at start: "
+    << numberMonomialOperations;
+    hintStringStream
+    << "<br>Polynomial operations at start: "
+    << numberPolynomialOperations;
+  }
+  return hintStringStream.str();
+}
+
 CandidateSubalgebraStatus CandidateSemisimpleSubalgebra::
 attemptToSolveSystemFinal() {
   STACK_TRACE("CandidateSemisimpleSubalgebra::attemptToSolveSystemFinal");
@@ -7728,10 +7763,6 @@ attemptToSolveSystemFinal() {
   this->configurePolynomialSystem();
   this->transformedSystem = this->systemToSolveMixedRelationsFirst;
   ProgressReport report;
-  std::string hintString =
-  this->flagUsedBuiltInRealization ?
-  "<br><b style='color:green'>Subalgebra has built-in hints. </b>" :
-  "<br><b style='color:blue'>No built-in hints found. </b>";
   report.reportStream()
   << "<hr>In order to realize type "
   << this->weylNonEmbedded->dynkinType.toString()
@@ -7739,7 +7770,7 @@ attemptToSolveSystemFinal() {
   << this->owner->owner->toStringLieAlgebraName()
   << " I need to solve the following system."
   << this->toStringSystemPart2()
-  << hintString;
+  << this->toStringComputationConfiguration();
   report.report();
   this->configuredSystemToSolve.recursionSystemRoot =
   &this->configuredSystemToSolve;

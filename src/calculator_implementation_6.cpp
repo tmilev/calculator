@@ -1708,7 +1708,8 @@ bool CalculatorFunctionsIntervals::normalizeIntervals(
     return false;
   }
   List<Expression>::Comparator order(
-    CalculatorFunctions::leftIntervalGreaterThanRight
+    CalculatorFunctions::leftIntervalGreaterThanRight,
+    "leftIntervalGreaterThanRight"
   );
   outputList.quickSortAscending(&order);
   return output.makeXOXOdotsOX(calculator, calculator.opUnion(), outputList);
@@ -1773,7 +1774,8 @@ bool CalculatorFunctions::compareIntervalsNumerically(
     return output.assignValue(calculator, 0);
   }
   List<Expression>::Comparator order(
-    CalculatorFunctions::leftIntervalGreaterThanRight
+    CalculatorFunctions::leftIntervalGreaterThanRight,
+    "leftIntervalGreaterThanRight"
   );
   leftList.quickSortAscending(&order);
   rightList.quickSortAscending(&order);
@@ -2326,7 +2328,8 @@ bool CalculatorFunctions::elementEllipticCurveNormalForm(
   }
   MonomialPolynomial leadingMonomial;
   List<MonomialPolynomial>::Comparator monomialOrder(
-    MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins
+    MonomialPolynomial::greaterThan_totalDegree_rightSmallerWins,
+    "totalDegreeRightSmallerWins"
   );
   polynomial.getIndexLeadingMonomial(
     &leadingMonomial, nullptr, &monomialOrder

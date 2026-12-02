@@ -3049,6 +3049,12 @@ bool FormatExpressions::toMathMLIsFractionLikeWithUnitNumerator(
   return true;
 }
 
+bool PolynomialComputationLimits::hasPolynomialAndMonomialLimits() const {
+  return
+  this->maximumMonomialOperations > 0 &&
+  this->maximumPolynomialDivisions > 0;
+}
+
 std::string PolynomialComputationLimits::toString() const {
   std::stringstream out;
   out << "Monomial operation count: " << this->numberMonomialOperations;

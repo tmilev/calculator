@@ -1118,6 +1118,7 @@ public:
     this->maximumRAMPerRemainder = other.maximumRAMPerRemainder;
   }
   std::string toString() const;
+  bool hasPolynomialAndMonomialLimits() const;
   PolynomialComputationLimits():
   maximumMonomialOperations(0),
   maximumPolynomialDivisions(0),
@@ -1284,8 +1285,7 @@ template <class Coefficient>
 class PolynomialSystem {
 private:
   void maybeAppendRelevantMonomialEquation(
-    const MonomialPolynomial& monomial,
-    List<Polynomial<Coefficient> >& inputSystem
+    const MonomialPolynomial& monomial, const Selection& allowedIndices
   );
 public:
   int numberOfSerreSystemComputations;
@@ -1309,9 +1309,13 @@ public:
   List<Polynomial<Coefficient> > gaussianEliminatedSystem;
   AlgebraicClosureRationals* algebraicClosure;
   // Single-monomial equations implied by the system and
-  // found at this stage.
-  HashedList<MonomialPolynomial> singleMonomialEquations;
-  HashedList<MonomialPolynomial> singleMonomialEquationsFromEarlierStages;
+  // available for using the monomial branching optimization.
+  // A monomial is available for use if none of its variables
+  // has already been set to zero.
+  HashedList<MonomialPolynomial> monomialsEvaluatingToZero;
+  // Single monomials known to evaluate to zero for which none of the
+  // variables is known to be zero.
+  HashedList<MonomialPolynomial> monomialsEvaluatingToZeroNonIdentically;
   // Additional polynomial equations that were added to the system
   // to help find a solution more quickly.
   // The hints are not necessarily a consequence of the polynomial system.
@@ -1326,6 +1330,9 @@ public:
   List<Polynomial<Coefficient> > hintEquations;
   GroebnerBasisComputation<Coefficient> groebner;
   MemorySaving<PolynomialSystem<Coefficient> > computationUsedInRecursiveCalls;
+  // A solution of the system. May not be fully constructed, only
+  // elements whose indices are selected by solutionsFound are well-defined.
+  // An element of index i gives the value of the variable with the same index.
   List<Coefficient> systemSolution;
   // The variables we have solved for so far.
   Selection solutionsFound;
@@ -1336,6 +1343,9 @@ public:
   // When making recursive computations, this is the root of the recursion
   // call.
   PolynomialSystem<Coefficient>* recursionSystemRoot;
+  int numberOfVariables() {
+    return this->solutionsFound.numberOfElements;
+  }
   class RamMemoryComputer: Callable<int64_t> {
   public:
     PolynomialSystem<Coefficient>* owner;
@@ -1385,8 +1395,12 @@ public:
     List<Polynomial<Coefficient> >& inputSystem,
     PolynomialSubstitution<Coefficient>& outputSubstitution
   );
-  void extractSingleMonomialEquations(
+  void appendSingleMonomialEquations(
     const List<Polynomial<Coefficient> >& inputSystem,
+    HashedList<MonomialPolynomial>& outputMonomials
+  );
+  void appendSingleMonomial(
+    const MonomialPolynomial& inputMonomial,
     HashedList<MonomialPolynomial>& outputMonomials
   );
   MonomialPolynomial selectMonomialWithLeastNumberOfVariables(
@@ -1395,6 +1409,9 @@ public:
   void setUpRecursiveComputation(PolynomialSystem<Coefficient>& toBeModified);
   void processPossiblySolvedSubcase(
     PolynomialSystem<Coefficient>& potentiallySolvedCase
+  );
+  void computeAvailableIndicesOfPossibleZeros(
+    const List<Polynomial<Coefficient> >& inputSystem, Selection& output
   );
   bool maybeSolveWhenSystemHasSingleMonomials(
     List<Polynomial<Coefficient> >& inputSystem

@@ -109,6 +109,9 @@ public:
     *this = other;
   }
   bool checkInitialization() const;
+  bool contains(int index) const {
+    return this->selected[index];
+  }
 };
 
 class SelectionWithMultiplicities {

@@ -425,18 +425,19 @@ bool GroebnerBasisComputation<Coefficient>::addAndReduceOnePolynomial() {
     return true;
   }
   this->maybeCarryOutPseudorandomMove();
-  if (
-    !this->remainderDivisionByBasisFailureAllowed(
-      *this->basisCandidates.lastObject(), this->remainderDivision
-    )
-  ) {
-    return false;
-  }
+  this->computationLimits.currentRAMRemainderMaximum = 0;
+  bool success =
+  this->remainderDivisionByBasisFailureAllowed(
+    *this->basisCandidates.lastObject(), this->remainderDivision, true
+  );
   if (this->limitsExceeded()) {
     return false;
   }
-  this->basisCandidates.removeLastObject();
-  return this->addRemainderToBasis();
+  if (success) {
+    this->basisCandidates.removeLastObject();
+    return this->addRemainderToBasis();
+  }
+  return success;
 }
 
 template <class Coefficient>
@@ -449,10 +450,11 @@ bool GroebnerBasisComputation<Coefficient>::addAndReducePolynomials() {
     if (this->flagDoProgressReport && report.tickAndWantReport()) {
       report.report(this->toStringPolynomialBasisStatusLong());
     }
-    if (!this->addAndReduceOnePolynomial()) {
+    bool success = this->addAndReduceOnePolynomial();
+    if (this->limitsExceeded()) {
       return false;
     }
-    if (this->limitsExceeded()) {
+    if (!success && !this->computationLimits.hasPolynomialAndMonomialLimits()) {
       return false;
     }
   }
@@ -576,10 +578,10 @@ void GroebnerBasisComputation<Coefficient>::oneDivisonSubStepWithBasis(
     << " monomials in current remainder.";
     report->report(out.str());
   }
+  int ramUsage = RamUsageComputation::byteSize(buffer);
+  this->computationLimits.accountRamRemainder(ramUsage);
   remainder -= buffer;
   this->computationLimits.numberMonomialOperations += buffer.size();
-  int64_t ramUsage = RamUsageComputation::byteSize(remainder);
-  this->computationLimits.accountRamRemainder(ramUsage);
   if (this->flagDoLogDivision) {
     this->divisionReport.getElement().intermediateRemainders.addOnTop(
       remainder
@@ -616,6 +618,8 @@ bool GroebnerBasisComputation<Coefficient>::oneDivisonStepWithBasis(
     this->oneDivisonSubStepWithBasis(
       currentRemainder, highestMonomial, leadingCoefficient, i, report
     );
+    int ramUsage = RamUsageComputation::byteSize(currentRemainder);
+    this->computationLimits.accountRamRemainder(ramUsage);
     return true;
   }
   remainderResult.addMonomial(highestMonomial, leadingCoefficient);
@@ -1418,8 +1422,8 @@ oneSimplificationStepReturnTrueIfMoreSimplificationNeeded(
   List<Polynomial<Coefficient> > systemBeforeTransformation =
   inputOutputSystem;
   bool success = this->groebner.transformToReducedBasis(inputOutputSystem);
-  this->extractSingleMonomialEquations(
-    inputOutputSystem, this->singleMonomialEquationsFromEarlierStages
+  this->appendSingleMonomialEquations(
+    inputOutputSystem, this->monomialsEvaluatingToZero
   );
   if (
     this->findAndApplyImpliedSubstitutions(
@@ -1437,8 +1441,8 @@ oneSimplificationStepReturnTrueIfMoreSimplificationNeeded(
     this->groebner.computationLimits.numberPolynomialDivisions = 0;
     success =
     this->groebner.transformToReducedGroebnerBasis(inputOutputSystem, false);
-    this->extractSingleMonomialEquations(
-      inputOutputSystem, this->singleMonomialEquationsFromEarlierStages
+    this->appendSingleMonomialEquations(
+      inputOutputSystem, this->monomialsEvaluatingToZero
     );
   }
   if (!success) {
@@ -1710,18 +1714,33 @@ void PolynomialSystem<Coefficient>::trySettingValueToVariable(
 }
 
 template <class Coefficient>
-void PolynomialSystem<Coefficient>::extractSingleMonomialEquations(
+void PolynomialSystem<Coefficient>::appendSingleMonomialEquations(
   const List<Polynomial<Coefficient> >& inputSystem,
   HashedList<MonomialPolynomial>& outputMonomials
 ) {
-  STACK_TRACE("PolynomialSystem::singleMonomialEquations");
-  outputMonomials.clear();
+  STACK_TRACE("PolynomialSystem::appendSingleMonomialEquations");
   for (const Polynomial<Coefficient>& polynomial : inputSystem) {
     if (polynomial.size() != 1) {
       continue;
     }
-    outputMonomials.addOnTopNoRepetition(polynomial.monomials[0]);
+    this->appendSingleMonomial(polynomial.monomials[0], outputMonomials);
   }
+}
+
+template <class Coefficient>
+void PolynomialSystem<Coefficient>::appendSingleMonomial(
+  const MonomialPolynomial& inputMonomial,
+  HashedList<MonomialPolynomial>& outputMonomials
+) {
+  STACK_TRACE("PolynomialSystem::appendSingleMonomial");
+  MonomialPolynomial monomialWithEachVariableOfDegreeOne;
+  for (int i = 0; i < inputMonomial.minimalNumberOfVariables(); i ++) {
+    if (inputMonomial(i) <= 0) {
+      continue;
+    }
+    monomialWithEachVariableOfDegreeOne.setVariable(i, 1);
+  }
+  outputMonomials.addOnTopNoRepetition(monomialWithEachVariableOfDegreeOne);
 }
 
 template <class Coefficient>
@@ -1774,6 +1793,13 @@ void PolynomialSystem<Coefficient>::solveWhenSystemHasSingleMonomials(
     if (monomial(i) == 0) {
       continue;
     }
+    if (
+      this->solutionsFound.contains(i) &&
+      !this->systemSolution[i].isEqualToZero()
+    ) {
+      // x_i was already found not to be zero; skip.
+      continue;
+    }
     MonomialPolynomial singleVariableMonoimal(i);
     if (this->shouldReport()) {
       std::stringstream out;
@@ -1821,18 +1847,43 @@ void PolynomialSystem<Coefficient>::solveWhenSystemHasSingleMonomials(
 
 template <class Coefficient>
 void PolynomialSystem<Coefficient>::maybeAppendRelevantMonomialEquation(
-  const MonomialPolynomial& monomial,
-  List<Polynomial<Coefficient> >& inputSystem
+  const MonomialPolynomial& monomial, const Selection& allowedIndices
 ) {
   for (int i = 0; i < monomial.minimalNumberOfVariables(); i ++) {
     if (monomial(i) == 0) {
       continue;
     }
-    for (Polynomial<Coefficient>& equation : inputSystem) {
-      if (equation.hasVariableIndex(i)) {
-        this->singleMonomialEquations.addOnTop(monomial);
-        return;
+    if (!allowedIndices.contains(i)) {
+      return;
+    }
+  }
+  this->monomialsEvaluatingToZeroNonIdentically.addOnTop(monomial);
+}
+
+template <class Coefficient>
+void PolynomialSystem<Coefficient>::computeAvailableIndicesOfPossibleZeros(
+  const List<Polynomial<Coefficient> >& inputSystem, Selection& output
+) {
+  output.makeFullSelection(this->numberOfVariables());
+  for (int indexVariablesAlreadySolvedFor : this->solutionsFound.elements) {
+    // We know that x_i is solved for.
+    if (this->systemSolution[indexVariablesAlreadySolvedFor].isEqualToZero()) {
+      // We know that x_i = 0.
+      // Therefore a monomial that is a multiple of x_i
+      // evaluates to zero identically.
+      output.removeSelection(indexVariablesAlreadySolvedFor);
+    }
+  }
+  for (int i = 0; i < this->numberOfVariables(); i ++) {
+    bool found = false;
+    for (const Polynomial<Coefficient>& polynomial : inputSystem) {
+      if (polynomial.hasVariableIndex(i)) {
+        found = true;
+        break;
       }
+    }
+    if (!found) {
+      output.removeSelection(i);
     }
   }
 }
@@ -1845,32 +1896,33 @@ bool PolynomialSystem<Coefficient>::maybeSolveWhenSystemHasSingleMonomials(
   if (!this->flagUseMonomialBranchingOptimization) {
     return false;
   }
-  this->extractSingleMonomialEquations(
-    inputSystem, this->singleMonomialEquations
+  this->appendSingleMonomialEquations(
+    inputSystem, this->monomialsEvaluatingToZero
   );
   if (
     this != this->recursionSystemRoot && this->recursionSystemRoot != nullptr
   ) {
     for (
       MonomialPolynomial& monomial :
-      this->singleMonomialEquationsFromEarlierStages
+      this->recursionSystemRoot->monomialsEvaluatingToZero
     ) {
-      this->singleMonomialEquationsFromEarlierStages.addOnTopNoRepetition(
-        monomial
-      );
+      this->appendSingleMonomial(monomial, this->monomialsEvaluatingToZero);
     }
   }
-  for (
-    MonomialPolynomial& monomial :
-    this->singleMonomialEquationsFromEarlierStages
-  ) {
-    this->maybeAppendRelevantMonomialEquation(monomial, inputSystem);
+  Selection availableIndicesOfPossibleZeros;
+  this->computeAvailableIndicesOfPossibleZeros(
+    inputSystem, availableIndicesOfPossibleZeros
+  );
+  for (MonomialPolynomial& monomial : this->monomialsEvaluatingToZero) {
+    this->maybeAppendRelevantMonomialEquation(
+      monomial, availableIndicesOfPossibleZeros
+    );
   }
-  if (this->singleMonomialEquations.size <= 0) {
+  if (this->monomialsEvaluatingToZeroNonIdentically.size <= 0) {
     return false;
   }
   this->solveWhenSystemHasSingleMonomials(
-    inputSystem, this->singleMonomialEquations
+    inputSystem, this->monomialsEvaluatingToZeroNonIdentically
   );
   return true;
 }
@@ -1906,8 +1958,8 @@ void PolynomialSystem<Coefficient>::solveSerreLikeSystemRecursively(
   }
   this->gaussianEliminatedSystem = inputSystem;
   this->reportRAMUsage();
-  this->extractSingleMonomialEquations(
-    inputSystem, this->singleMonomialEquationsFromEarlierStages
+  this->appendSingleMonomialEquations(
+    inputSystem, this->monomialsEvaluatingToZero
   );
   // The workhorse step that computes Groebner bases:
   this->polynomialSystemSolutionSimplificationPhase(inputSystem);

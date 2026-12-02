@@ -138,7 +138,7 @@ configurePolynomialSystemC8() {
     // System known to be contradictory but takes extra computational time.
     limits.maximumPolynomialDivisions = 20000;
     limits.maximumMonomialOperations = 50000;
-    limits.maximumRAMPerRemainder = 100000;
+    limits.maximumRAMPerRemainder = 500000;
     this->output.configuredSystemToSolve.groebner.polynomialOrder.monomialOrder
     =
     MonomialPolynomial::orderLeftLargerWins();

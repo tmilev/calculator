@@ -1864,15 +1864,22 @@ template <class Coefficient>
 void PolynomialSystem<Coefficient>::computeAvailableIndicesOfPossibleZeros(
   const List<Polynomial<Coefficient> >& inputSystem, Selection& output
 ) {
-  output.makeFullSelection(this->numberOfVariables());
-  for (int indexVariablesAlreadySolvedFor : this->solutionsFound.elements) {
+  STACK_TRACE("PolynomialSystem::computeAvailableIndicesOfPossibleZeros");
+  output.initialize(this->numberOfVariables());
+  for (int i = 0; i < this->numberOfVariables(); i ++) {
+    if (!this->solutionsFound.selected[i]) {
+      output.addSelectionAppendNewIndex(i);
+      continue;
+    }
     // We know that x_i is solved for.
-    if (this->systemSolution[indexVariablesAlreadySolvedFor].isEqualToZero()) {
-      // We know that x_i = 0.
+    if (this->systemSolution[i].isEqualToZero()) {
+      // We know that x_i != 0.
       // Therefore a monomial that is a multiple of x_i
       // evaluates to zero identically.
-      output.removeSelection(indexVariablesAlreadySolvedFor);
+      continue;
     }
+    // x_i is solved for but is not equal to zero.
+    output.addSelectionAppendNewIndex(i);
   }
   for (int i = 0; i < this->numberOfVariables(); i ++) {
     bool found = false;

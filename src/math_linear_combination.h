@@ -539,7 +539,6 @@ public:
     this->monomials.setExpectedSize(expectedSize);
     this->coefficients.setExpectedSize(expectedSize);
   }
-  bool hasGreaterThanOrEqualToMonomial(TemplateMonomial& m, int& whichIndex);
   void writeToFile(std::fstream& output);
   void clearDenominators(Rational& output) {
     output.makeOne();
@@ -948,19 +947,6 @@ void LinearCombination<TemplateMonomial, Coefficient>::operator+=(
   for (int i = 0; i < other.size(); i ++) {
     this->addMonomial(other[i], other.coefficients[i]);
   }
-}
-
-template <class TemplateMonomial, class Coefficient>
-bool LinearCombination<TemplateMonomial, Coefficient>::
-hasGreaterThanOrEqualToMonomial(TemplateMonomial& m, int& whichIndex) {
-  for (int i = 0; i < this->size; i ++) {
-    if (this->objects[i].IsGEQpartialOrder(m)) {
-      whichIndex = i;
-      return true;
-    }
-  }
-  whichIndex = - 1;
-  return false;
 }
 
 template <class TemplateMonomial, class Coefficient>

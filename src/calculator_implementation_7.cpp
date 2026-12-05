@@ -1322,6 +1322,16 @@ bool CalculatorFunctions::solvePolynomialSystem(
     MonomialPolynomial::orderRightLargerWins();
     reportStream << "<br><b>Rev-lex order selected.</b>";
   }
+  if (order == "totalDegreeLeftLargerWins") {
+    system.groebner.polynomialOrder.monomialOrder =
+    MonomialPolynomial::orderDegreeThenLeftLargerWins();
+    reportStream << "<br><b>Total degree elft larger wins.</b>";
+  }
+  if (order == "totalDegreeRightSmallerWins") {
+    system.groebner.polynomialOrder.monomialOrder =
+    MonomialPolynomial::orderDegreeThenRightSmallerWins();
+    reportStream << "<br><b>Total degree right-smaler wins.</b>";
+  }
   report.report(reportStream.str());
   system.algebraicClosure = &calculator.objectContainer.algebraicClosure;
   system.flagTryDirectlySolutionOverAlgebraicClosure =

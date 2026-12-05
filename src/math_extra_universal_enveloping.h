@@ -411,8 +411,8 @@ public:
       MonomialUniversalEnveloping<Coefficient>, Coefficient
     >::operator/=(other);
   }
-  ElementUniversalEnveloping<Coefficient>(): owner(nullptr) {}
-  ElementUniversalEnveloping<Coefficient>(
+  ElementUniversalEnveloping(): owner(nullptr) {}
+  ElementUniversalEnveloping(
     const ElementUniversalEnveloping<Coefficient>& other
   ) {
     this->operator=(other);

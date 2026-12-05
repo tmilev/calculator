@@ -1313,7 +1313,7 @@ void PolynomialSystem<Coefficient>::polynomialSystemSolutionSimplificationPhase
     reportStream
     << "Reducing input system without use of heuristics with limits: "
     << this->groebner.computationLimits.toString();
-;
+
     report1.report(reportStream.str());
     this->reportRAMUsage();
   }

@@ -1818,30 +1818,6 @@ void FiniteGroup<elementSomeGroup>::verifyCCSizesAndRepresentativesFormula() {
   << '\n';
 }
 
-template <typename elementSomeGroup>
-void FiniteGroup<elementSomeGroup>::verifyWords() {
-  if (!this->flagAllElementsAreComputed) {
-    this->ComputeAllElementsWordsConjugacyIfObvious(true);
-  }
-  for (int i = 0; i < this->elements.size; i ++) {
-    List<int> word;
-    getWord(this->elements[i], word);
-    elementSomeGroup g;
-    this->makeIdentity(g);
-    for (int j = 0; j < word.size; j ++) {
-      g = g * this->generators[word[j]];
-    }
-    if (!(g == this->elements[i])) {
-      global.comments
-      << this->elements[i]
-      << " has word "
-      << word.toStringCommaDelimited()
-      << " which corresponds to "
-      << g
-      << "\n";
-    }
-  }
-}
 
 template <typename somestream>
 somestream& PermutationGroupData::intoStream(somestream& out) {

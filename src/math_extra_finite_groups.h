@@ -369,7 +369,6 @@ public:
   bool isIdentity(elementSomeGroup& x);
   void computeGeneratorCommutationRelations();
   void verifyCCSizesAndRepresentativesFormula();
-  void verifyWords();
   std::string prettyPrintGeneratorCommutationRelations(bool andPrint = false);
   std::string prettyPrintCharacterTable(bool andPrint = false);
   std::string prettyPrintCCRepsSizes(bool andPrint = false);
@@ -381,13 +380,6 @@ public:
   // This method needs some initial irreps to be seeded in either the irreps or
   // the irreps_grcam locations
   void computeIrreducibleRepresentationsTodorsVersion();
-  // In order for this to work, the starting irrep must be one whose n-fold
-  // tensor products contain every other irrep
-  void computeIrreducibleRepresentationsThomasVersion(
-    GroupRepresentationCarriesAllMatrices<
-      FiniteGroup<elementSomeGroup>, Rational
-    >* startingIrrep
-  );
   void(*ComputeIrreducibleRepresentationsWithFormulas)(
     FiniteGroup<elementSomeGroup>& G
   );
@@ -2142,10 +2134,6 @@ public:
     someGroup& inputGroup, const List<elementSomeGroup>& subGenerators
   );
   void computeCCRepresentativesPreimages();
-  void computeCCSizesRepresentativesPreimages() {
-    this->computeConjugacyClassSizesAndRepresentatives();
-    this->computeCCRepresentativesPreimages();
-  }
   // TODO(tmilev): left or right coset?
   // Document, also document what left and right mean.
   bool flagCosetSetsComputed;

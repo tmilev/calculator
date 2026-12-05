@@ -50,17 +50,6 @@ public:
     }
     return false;
   }
-  void setNumberOfVariables(int goalNumberOfVariables) {
-    if (this->owner->size <= this->indexInOwner) {
-      global.fatal
-      << "Crash in setNumberOfVariables: bad number of variables. "
-      << global.fatal;
-    }
-    this->monomialCoefficientOne.setNumberOfVariables(goalNumberOfVariables);
-    this->owner->objects[this->indexInOwner].setNumberOfVariables(
-      goalNumberOfVariables
-    );
-  }
   void substitute(
     const PolynomialSubstitution<Rational>& substitution,
     ListReferences<ModuleSSalgebra<Coefficient> >& modules

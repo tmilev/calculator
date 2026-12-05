@@ -251,7 +251,7 @@ void GroupRepresentationCarriesAllMatrices<somegroup, Coefficient>::multiplyBy(
     << "representations with different owner groups. "
     << global.fatal;
   }
-  output.reset(this->G);
+  output.reset(this->ownerGroup);
   int Vd = this->basis[0].size;
   int Wd = other.basis[0].size;
   int Ud = Vd * Wd;

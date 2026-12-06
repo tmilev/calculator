@@ -1310,6 +1310,7 @@ bool CalculatorFunctions::solvePolynomialSystem(
   maximumMonomialOperations;
   system.groebner.polynomialOrder.monomialOrder =
   MonomialPolynomial::orderDefault();
+  system.substitutionsProvider.oneIsFirstWhenRecursionDepthIsMultipleOf = 3;
   std::stringstream reportStream;
   reportStream << "<br>The context variables:<br>" << context.toString();
   if (order == "lex") {

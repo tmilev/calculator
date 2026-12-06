@@ -79,6 +79,9 @@ void CandidateSemisimpleSubalgebraArbitraryConstants::configurePolynomialSystem
   this->output.configuredSystemToSolve.groebner.polynomialOrder.monomialOrder =
   MonomialPolynomial::orderDegreeThenRightSmallerWins();
   DynkinType& embeddedType = this->output.weylNonEmbedded->dynkinType;
+  this->output.configuredSystemToSolve.substitutionsProvider.
+  oneIsFirstWhenRecursionDepthIsMultipleOf =
+  3;
   if (embeddedType == C(1, 5)) {
     // Known to run slow in this type.
     maximumPolynomialDivisions = 100;
@@ -93,9 +96,6 @@ void CandidateSemisimpleSubalgebraArbitraryConstants::configurePolynomialSystem
     this->configurePolynomialSystemC8();
     return;
   }
-  this->output.configuredSystemToSolve.substitutionsProvider.
-  oneIsFirstWhenRecursionDepthIsMultipleOf =
-  3;
   if (embeddedType.getRank() == 1) {
     maximumPolynomialDivisions = 2000;
     maximumMonomialOperations = 10000;

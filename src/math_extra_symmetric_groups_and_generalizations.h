@@ -496,13 +496,13 @@ void SemidirectProductGroup<hg, kg, HElement, KElement, oa>::initialize(
   this->K = inK;
   this->generators.setSize(inH->generators.size + inK->generators.size);
   int i = 0;
-  for (; i < this->H.generators.size; i ++) {
-    this->generators[i].h = this->H.generators[i];
-    this->generators[i].k = this->K.makeIdentity();
+  for (; i < this->H->generators.size; i ++) {
+    this->generators[i].h = this->H->generators[i];
+    this->generators[i].k = this->K->makeIdentity();
   }
-  for (; i < this->H.generators.size + this->K.generators.size; i ++) {
-    this->generators[i].h = this->H.makeIdentity();
-    this->generators[i].k = this->K.generators[i - this->H.generators.size];
+  for (; i < this->H->generators.size + this->K->generators.size; i ++) {
+    this->generators[i].h = this->H->makeIdentity();
+    this->generators[i].k = this->K->generators[i - this->H->generators.size];
   }
 }
 
@@ -512,9 +512,9 @@ template <
 void SemidirectProductGroup<hg, kg, HElement, KElement, oa>::getWord(
   SemidirectProductElement<HElement, KElement, oa>& g, List<int>& out
 ) {
-  this->H.getWord(g.h, out);
+  this->H->getWord(g.h, out);
   List<int> kword;
-  this->K.getWord(g.k, kword);
+  this->K->getWord(g.k, kword);
   out.addListOnTop(kword);
 }
 
@@ -1820,9 +1820,6 @@ void FiniteGroup<elementSomeGroup>::verifyCCSizesAndRepresentativesFormula() {
 
 template <typename elementSomeGroup>
 void FiniteGroup<elementSomeGroup>::verifyWords() {
-  if (!this->flagAllElementsAreComputed) {
-    this->ComputeAllElementsWordsConjugacyIfObvious(true);
-  }
   for (int i = 0; i < this->elements.size; i ++) {
     List<int> word;
     getWord(this->elements[i], word);

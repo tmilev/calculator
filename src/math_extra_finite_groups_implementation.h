@@ -25,8 +25,8 @@ std::string FinitelyGeneratedMatrixMonoid<Coefficient>::toString(
   return out.str();
 }
 
-template <typename elementSomeGroup>
-bool FiniteGroup<elementSomeGroup>::computeAllElements(
+template <typename ElementSomeGroup>
+bool FiniteGroup<ElementSomeGroup>::computeAllElements(
   bool andWords, int maximumElements
 ) {
   STACK_TRACE("FiniteGroup::computeAllElements");
@@ -46,8 +46,8 @@ bool FiniteGroup<elementSomeGroup>::computeAllElements(
   return true;
 }
 
-template <typename elementSomeGroup>
-bool FiniteGroup<elementSomeGroup>::computeAllElementsLargeGroup(
+template <typename ElementSomeGroup>
+bool FiniteGroup<ElementSomeGroup>::computeAllElementsLargeGroup(
   bool andWords, int maximumElements
 ) {
   STACK_TRACE("FiniteGroup::computeAllElementsLargeGroup");
@@ -60,7 +60,7 @@ bool FiniteGroup<elementSomeGroup>::computeAllElementsLargeGroup(
     << global.fatal;
   }
   this->elements.clear();
-  elementSomeGroup currentElement;
+  ElementSomeGroup currentElement;
   currentElement.makeIdentity(this->generators[0]);
   this->elements.addOnTop(currentElement);
   this->words.setSize(0);
@@ -253,13 +253,13 @@ incrementReturnFalseIfPastLastForGroupsWithGeneratorsOfOrderTwo() {
   return true;
 }
 
-template <class someGroup, class elementSomeGroup>
-void SubgroupData<someGroup, elementSomeGroup>::initFromGroupAndGenerators(
-  someGroup& inputGroup, const List<elementSomeGroup>& inputGenerators
+template <class someGroup, class ElementSomeGroup>
+void SubgroupData<someGroup, ElementSomeGroup>::initFromGroupAndGenerators(
+  someGroup& inputGroup, const List<ElementSomeGroup>& inputGenerators
 ) {
   STACK_TRACE("Subgroup::initFromGroupAndGenerators");
   if (&inputGenerators == &this->subgroupContent->generators) {
-    List<elementSomeGroup> inputGeneratorsCopy = inputGenerators;
+    List<ElementSomeGroup> inputGeneratorsCopy = inputGenerators;
     this->initFromGroupAndGenerators(inputGroup, inputGeneratorsCopy);
     return;
   }
@@ -3082,11 +3082,11 @@ makeOtherGroupRepresentationClass() const {
   return out;
 }
 
-template <typename elementSomeGroup>
-void FiniteGroup<elementSomeGroup>::
+template <typename ElementSomeGroup>
+void FiniteGroup<ElementSomeGroup>::
 computeIrreducibleRepresentationsThomasVersion(
   GroupRepresentationCarriesAllMatrices<
-    FiniteGroup<elementSomeGroup>, Rational
+    FiniteGroup<ElementSomeGroup>, Rational
   >* startingIrrep
 ) {
   STACK_TRACE("FiniteGroup::computeIrreducibleRepresentationsThomasVersion");
@@ -3111,28 +3111,28 @@ computeIrreducibleRepresentationsThomasVersion(
     }
   }
   GroupRepresentationCarriesAllMatrices<
-    FiniteGroup<elementSomeGroup>, Rational
+    FiniteGroup<ElementSomeGroup>, Rational
   >& sr =
   *startingIrrep;
-  if (this->group.squaresCCReps.size == 0) {
-    this->group.computeSquaresCCReps(global);
+  if (this->squaresCCReps.size == 0) {
+    this->computeSquaresCCReps();
   }
-  this->group.characterTable.setSize(0);
+  this->characterTable.setSize(0);
   this->irreps_grcam.setSize(0);
   List<
     GroupRepresentationCarriesAllMatrices<
-      FiniteGroup<elementSomeGroup>, Rational
+      FiniteGroup<ElementSomeGroup>, Rational
     >
   > newspaces;
   newspaces.addOnTop(sr);
   List<
     GroupRepresentationCarriesAllMatrices<
-      FiniteGroup<elementSomeGroup>, Rational
+      FiniteGroup<ElementSomeGroup>, Rational
     >
   > incompletely_digested;
   while ((newspaces.size > 0) || (incompletely_digested.size > 0)) {
     GroupRepresentationCarriesAllMatrices<
-      FiniteGroup<elementSomeGroup>, Rational
+      FiniteGroup<ElementSomeGroup>, Rational
     > nspace;
     if (newspaces.size > 0) {
       nspace = newspaces.popLastObject();
@@ -3141,20 +3141,20 @@ computeIrreducibleRepresentationsThomasVersion(
       incompletely_digested.removeIndexShiftDown(0);
     }
     GroupRepresentationCarriesAllMatrices<
-      FiniteGroup<elementSomeGroup>, Rational
+      FiniteGroup<ElementSomeGroup>, Rational
     > tspace =
     sr * nspace;
     tspace.flagCharacterIsComputed = false;
     List<
       GroupRepresentationCarriesAllMatrices<
-        FiniteGroup<elementSomeGroup>, Rational
+        FiniteGroup<ElementSomeGroup>, Rational
       >
     > spaces =
     tspace.decomposeThomasVersion();
     for (int spi = 0; spi < spaces.size; spi ++) {
       if (spaces[spi].getNumberOfComponents() == 1) {
-        if (!this->group.characterTable.contains(spaces[spi].getCharacter())) {
-          this->group.characterTable.addOnTop(spaces[spi].getCharacter());
+        if (!this->characterTable.contains(spaces[spi].getCharacter())) {
+          this->characterTable.addOnTop(spaces[spi].getCharacter());
           this->irreps_grcam.addOnTop(spaces[spi]);
           newspaces.addOnTop(spaces[spi]);
         }
@@ -3162,31 +3162,27 @@ computeIrreducibleRepresentationsThomasVersion(
         incompletely_digested.addOnTop(spaces[spi]);
       }
     }
-    if (irreps_grcam.size == this->group.conjugacyClassCount()) {
+    if (this->irreps_grcam.size == this->conjugacyClassCount()) {
       break;
     }
     for (int spi = 0; spi < incompletely_digested.size; spi ++) {
-      for (int ci = 0; ci < this->group.characterTable.size; ci ++) {
+      for (int ci = 0; ci < this->characterTable.size; ci ++) {
         if (
           incompletely_digested[spi].getCharacter().innerProduct(
-            this->group.characterTable[ci]
+            this->characterTable[ci]
           ) !=
           0
         ) {
           List<
             GroupRepresentationCarriesAllMatrices<
-              FiniteGroup<elementSomeGroup>, Rational
+              FiniteGroup<ElementSomeGroup>, Rational
             >
           > shards =
           incompletely_digested[spi].decomposeThomasVersion();
           incompletely_digested.removeIndexShiftDown(spi);
           for (int shi = 0; shi < shards.size; shi ++) {
             if (shards[shi].getNumberOfComponents() == 1) {
-              if (
-                !this->group.characterTable.contains(
-                  shards[shi].getCharacter()
-                )
-              ) {
+              if (!this->characterTable.contains(shards[shi].getCharacter())) {
                 this->irreps_grcam.addOnTop(spaces[spi]);
                 this->characterTable.addOnTop(
                   this->irreps_grcam.lastObject()->character
@@ -3213,12 +3209,12 @@ computeIrreducibleRepresentationsThomasVersion(
       &(this->irreducibleRepresentations[i].character)
     );
   }
-  this->group.flagCharTableIsComputed = true;
-  this->group.flagIrrepsAreComputed = true;
+  this->flagCharTableIsComputed = true;
+  this->flagIrrepsAreComputed = true;
 }
 
-template <typename elementSomeGroup>
-void FiniteGroup<elementSomeGroup>::computeIrreducibleRepresentations() {
+template <typename ElementSomeGroup>
+void FiniteGroup<ElementSomeGroup>::computeIrreducibleRepresentations() {
   if (this->ComputeIrreducibleRepresentationsWithFormulas) {
     this->ComputeIrreducibleRepresentationsWithFormulas(*this);
   } else if (
@@ -3227,7 +3223,7 @@ void FiniteGroup<elementSomeGroup>::computeIrreducibleRepresentations() {
     this->computeIrreducibleRepresentationsTodorsVersion();
   } else {
     global.fatal
-    << "FiniteGroup<elementSomeGroup>::computeIrreducibleRepresentations: "
+    << "FiniteGroup<ElementSomeGroup>::computeIrreducibleRepresentations: "
     << "We must have either a formula to generate the irreps, "
     << "or a list of irreps with everything in their tensor products. "
     << global.fatal;

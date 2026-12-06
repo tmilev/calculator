@@ -165,7 +165,7 @@ public:
 // At present, however, ElementZ2N gives the charpoly for one of its
 // one-dimensional
 // representations.
-template <typename elementSomeGroup>
+template <typename ElementSomeGroup>
 class FiniteGroup {
 public:
   // sizePrivate was protected, but, WeylGroupData needs access
@@ -185,11 +185,11 @@ public:
   // Currently, 'occasionally useful' means the getWordByFormula method of
   // subgroups
   // that can use the TranslatableWordsSubgroupGetWordByFormula algorithm
-  SubgroupData<FiniteGroup<elementSomeGroup>, elementSomeGroup>*
+  SubgroupData<FiniteGroup<ElementSomeGroup>, ElementSomeGroup>*
   parentRelationship;
-  List<elementSomeGroup> generators;
-  HashedList<elementSomeGroup> elements;
-  HashedList<elementSomeGroup> unionGeneratorsCC;
+  List<ElementSomeGroup> generators;
+  HashedList<ElementSomeGroup> elements;
+  HashedList<ElementSomeGroup> unionGeneratorsCC;
   struct ConjugacyClass {
     friend std::ostream& operator<<(
       std::ostream& output, const ConjugacyClass& conjugacyClasses
@@ -205,8 +205,8 @@ public:
     LargeInteger size;
     List<int> indicesElementsInOwner;
     int representativeIndex;
-    List<elementSomeGroup> elements;
-    elementSomeGroup representative;
+    List<ElementSomeGroup> elements;
+    ElementSomeGroup representative;
     bool flagRepresentativeComputed;
     bool flagElementsComputed;
     bool flagRepresentativeWordComputed;
@@ -229,30 +229,30 @@ public:
   // insert using .sortedInsertDontDup() if you for some reason can't use the
   // friendly
   // insertion methods provided.
-  List<GroupRepresentation<FiniteGroup<elementSomeGroup>, Rational> >
+  List<GroupRepresentation<FiniteGroup<ElementSomeGroup>, Rational> >
   irreducibleRepresentations;
   List<
     GroupRepresentationCarriesAllMatrices<
-      FiniteGroup<elementSomeGroup>, Rational
+      FiniteGroup<ElementSomeGroup>, Rational
     >
   > irreps_grcam;
-  List<ClassFunction<FiniteGroup<elementSomeGroup>, Rational> > characterTable;
+  List<ClassFunction<FiniteGroup<ElementSomeGroup>, Rational> > characterTable;
   void addIrreducibleRepresentation(
-    GroupRepresentation<FiniteGroup<elementSomeGroup>, Rational>& r
+    GroupRepresentation<FiniteGroup<ElementSomeGroup>, Rational>& r
   );
   void addIrreducibleRepresentation(
     GroupRepresentationCarriesAllMatrices<
-      FiniteGroup<elementSomeGroup>, Rational
+      FiniteGroup<ElementSomeGroup>, Rational
     >& r
   );
   void addCharacter(
-    const ClassFunction<FiniteGroup<elementSomeGroup>, Rational>& X
+    const ClassFunction<FiniteGroup<ElementSomeGroup>, Rational>& X
   );
-  List<elementSomeGroup> squaresCCReps;
+  List<ElementSomeGroup> squaresCCReps;
   Matrix<int> generatorCommutationRelations;
   List<List<int> > words;
   // <-The character polynomials in the ``standard representation''.
-  // The ``standard representation'' is specified by the elementSomeGroup
+  // The ``standard representation'' is specified by the ElementSomeGroup
   // class.
   // It is up to the user of the FiniteGroup template to define which
   // representation is
@@ -312,14 +312,14 @@ public:
   }
   // non-positive result means no formula is known.
   bool(*areConjugateByFormula)(
-    const elementSomeGroup& x, const elementSomeGroup& y
+    const ElementSomeGroup& x, const ElementSomeGroup& y
   );
   void(*computeConjugacyClassSizesAndRepresentativesByFormula)(
-    FiniteGroup<elementSomeGroup>& G
+    FiniteGroup<ElementSomeGroup>& G
   );
-  LargeInteger(*getSizeByFormula)(FiniteGroup<elementSomeGroup>& G);
+  LargeInteger(*getSizeByFormula)(FiniteGroup<ElementSomeGroup>& G);
   bool areConjugate(
-    const elementSomeGroup& left, const elementSomeGroup& right
+    const ElementSomeGroup& left, const ElementSomeGroup& right
   );
   bool computeAllElements(bool andWords, int maximumElements = 1000000);
   // maximumElements gives an upper bound to the number of elements this
@@ -342,7 +342,7 @@ public:
     ConjugacyClass& inputOutputClass, bool storeCC
   );
   bool registerConjugacyClass(
-    const elementSomeGroup& inputRepresentative, bool dontAddIfSameInvariants
+    const ElementSomeGroup& inputRepresentative, bool dontAddIfSameInvariants
   );
   bool computeConjugacyClassesRepresentatives();
   void computeGeneratorsConjugacyClasses();
@@ -353,10 +353,10 @@ public:
   void computeConjugacyClassesSizesRepresentativesWords();
   bool checkInitializationFiniteDimensionalRepresentationComputation() const;
   void computeSquaresCCReps();
-  bool hasElement(const elementSomeGroup& g);
-  bool getWord(const elementSomeGroup& g, List<int>& out);
+  bool hasElement(const ElementSomeGroup& g);
+  bool getWord(const ElementSomeGroup& g, List<int>& out);
   bool(*getWordByFormula)(
-    FiniteGroup<elementSomeGroup>& G, const elementSomeGroup& g, List<int>& out
+    FiniteGroup<ElementSomeGroup>& G, const ElementSomeGroup& g, List<int>& out
   );
   void getSignCharacter(Vector<Rational>& outputCharacter);
   template <typename Coefficient>
@@ -364,9 +364,9 @@ public:
     const Vector<Coefficient>& leftCharacter,
     const Vector<Coefficient>& rightCharacter
   );
-  bool possiblyConjugate(const elementSomeGroup& x, const elementSomeGroup& y);
-  void makeIdentity(elementSomeGroup& x);
-  bool isIdentity(elementSomeGroup& x);
+  bool possiblyConjugate(const ElementSomeGroup& x, const ElementSomeGroup& y);
+  void makeIdentity(ElementSomeGroup& x);
+  bool isIdentity(ElementSomeGroup& x);
   void computeGeneratorCommutationRelations();
   void verifyCCSizesAndRepresentativesFormula();
   void verifyWords();
@@ -385,11 +385,11 @@ public:
   // tensor products contain every other irrep
   void computeIrreducibleRepresentationsThomasVersion(
     GroupRepresentationCarriesAllMatrices<
-      FiniteGroup<elementSomeGroup>, Rational
+      FiniteGroup<ElementSomeGroup>, Rational
     >* startingIrrep
   );
   void(*ComputeIrreducibleRepresentationsWithFormulas)(
-    FiniteGroup<elementSomeGroup>& G
+    FiniteGroup<ElementSomeGroup>& G
   );
   void computeIrreducibleRepresentations();
   // A parabolic subgroup H = <h_i> is a subgroup of G = <g_i> in which for
@@ -401,13 +401,13 @@ public:
   // with words in H, to be used for representation theory.
   // The intended use for this API call is
   // auto H = G.parabolicKindaSubgroupGeneratorSubset(subgenids);
-  SubgroupData<FiniteGroup<elementSomeGroup>, elementSomeGroup>
+  SubgroupData<FiniteGroup<ElementSomeGroup>, ElementSomeGroup>
   parabolicKindaSubgroupGeneratorSubset(const List<int>& subgens);
   // auto M = G.getEmptyRationalRepresentation()
-  GroupRepresentation<FiniteGroup<elementSomeGroup>, Rational>
+  GroupRepresentation<FiniteGroup<ElementSomeGroup>, Rational>
   getEmptyRationalRepresentation();
   friend std::ostream& operator<<(
-    std::ostream& out, FiniteGroup<elementSomeGroup>& data
+    std::ostream& out, FiniteGroup<ElementSomeGroup>& data
   ) {
     out << data.toString(0);
     return out;
@@ -2156,7 +2156,7 @@ public:
   );
   void computeCCRepresentativesPreimages();
   void computeCCSizesRepresentativesPreimages() {
-    this->computeConjugacyClassSizesAndRepresentatives();
+    this->computeCosets();
     this->computeCCRepresentativesPreimages();
   }
   // TODO(tmilev): left or right coset?

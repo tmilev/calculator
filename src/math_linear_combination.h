@@ -394,7 +394,7 @@ public:
     const TemplateMonomial& inputMonomial, const Coefficient& inputCoefficient
   );
   void cleanUpZeroCoefficients() {
-    for (int i = 0; i < this->size; i ++) {
+    for (int i = 0; i < this->size(); i ++) {
       if (this->cleanupMonomialIndex(i)) {
         i --;
       }

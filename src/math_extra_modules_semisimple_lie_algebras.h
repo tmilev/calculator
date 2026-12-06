@@ -2045,7 +2045,7 @@ void ModuleSSalgebra<Coefficient>::getAdActionHomogenousElement(
     List<ElementUniversalEnveloping<Coefficient> >& outputCurrentList =
     outputSortedByArgumentWeight[i];
     outputCurrentList.setSize(currentWordList.size);
-    Vector<Rational>& currentWeight = this->moduleWeightsSimpleCoordinates[i];
+    const Vector<Rational>& currentWeight = this->moduleWeightsSimpleCoordinates[i];
     targetWeight = currentWeight + weightUEElementSimpleCoordinates;
     int index = this->moduleWeightsSimpleCoordinates.getIndex(targetWeight);
     for (int j = 0; j < currentWordList.size; j ++) {
